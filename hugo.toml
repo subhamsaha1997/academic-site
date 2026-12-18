@@ -1,6 +1,6 @@
 title = "Subham Saha"
 baseURL = "/"
-languageCode = "en"
+locale = "en"
 publishDir = "site"
 # Keep the original .html links portable under any MIT hosting directory.
 relativeURLs = true

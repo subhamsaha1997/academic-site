@@ -5,7 +5,7 @@
 </section>
 <section id="news">
   <h2>News</h2>
-  {{ $news := sort site.Data.news "date" "desc" }}
+  {{ $news := sort hugo.Data.news "date" "desc" }}
   {{ partial "news.html" (first 4 $news) }}
   {{ with after 4 $news }}
     <details>
@@ -20,9 +20,9 @@
 </section>
 <section id="publications">
   <h2>Selected Publications</h2>
-  {{ partial "publications.html" (where site.Data.publications "selected" true) }}
+  {{ partial "publications.html" (where hugo.Data.publications "selected" true) }}
   {{ partial "thesis.html" . }}
-  {{ with where site.Data.publications "selected" "ne" true }}
+  {{ with where hugo.Data.publications "selected" "ne" true }}
     <details>
       <summary>Other Publications ({{ len . }})</summary>
       {{ partial "publications.html" . }}
@@ -32,8 +32,8 @@
 <section id="quotes">
   <h2>My Advisors Once Said</h2>
   <p class="section-intro">A small collection of memorable words of wisdom, unsolicited advice, and other remarks picked up along the way.</p>
-  {{ partial "quotes.html" (where site.Data.quotes "selected" true) }}
-  {{ with where site.Data.quotes "selected" "ne" true }}
+  {{ partial "quotes.html" (where hugo.Data.quotes "selected" true) }}
+  {{ with where hugo.Data.quotes "selected" "ne" true }}
     <details>
       <summary>More Wisdom ({{ len . }})</summary>
       {{ partial "quotes.html" . }}

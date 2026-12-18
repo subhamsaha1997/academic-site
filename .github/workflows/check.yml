@@ -10,21 +10,44 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '0.158.0'
+            package: hugo
+            sha256: d0d8f0735dccef76e900719a70102f269c418e010a02e3e0f9e206a208346e2f
+          - version: '0.172.3'
+            package: hugo_withdeploy
+            sha256: ef3410838b4e45d9ed2daeb8d0bfb788c5bd1f8a0ea5d7c83408c711a2447846
+    name: ${{ matrix.package }} v${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Install Hugo
         working-directory: ${{ runner.temp }}
+        env:
+          VERSION: ${{ matrix.version }}
+          PACKAGE: ${{ matrix.package }}
+          SHA256: ${{ matrix.sha256 }}
         run: |
-          curl -fsSL --retry 3 https://github.com/gohugoio/hugo/releases/download/v0.152.2/hugo_0.152.2_linux-amd64.tar.gz -o hugo.tar.gz
-          echo '52b6eda6c00f4449d96f0cbfd7300e834c26179c4fe68e0510ef566db52dba04  hugo.tar.gz' | sha256sum -c -
+          curl -fsSL --retry 3 "https://github.com/gohugoio/hugo/releases/download/v$VERSION/${PACKAGE}_${VERSION}_linux-amd64.tar.gz" -o hugo.tar.gz
+          echo "$SHA256  hugo.tar.gz" | sha256sum -c -
           tar xzf hugo.tar.gz hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Build production site
-        run: make build
+        shell: bash
+        run: |
+          hugo version | grep -F "v${{ matrix.version }}"
+          make build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -i 'deprecated:' "$RUNNER_TEMP/build.log"; then exit 1; fi
       - name: Validate published pages
-        run: python3 check.py
+        run: |
+          python3 check.py
+          grep -q 'class="news-item"' site/index.html
+          grep -q 'class="publication-title"' site/index.html
+          grep -q 'class="advisor-quote' site/index.html
       - name: Check a new Markdown draft
         run: |
           hugo new content notes/test-draft.md

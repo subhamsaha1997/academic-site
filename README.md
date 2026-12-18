@@ -1,8 +1,8 @@
 # Subham Saha’s academic site
 
 The site uses [Hugo](https://gohugo.io/installation/) with local templates,
-fonts, CSS and JavaScript. Install the standard Hugo binary (the build check
-uses [v0.152.2](https://github.com/gohugoio/hugo/releases/tag/v0.152.2)).
+fonts, CSS and JavaScript. Install Hugo **v0.158.0 or newer**. The build
+checks cover v0.158.0 (standard) and v0.172.3 (withdeploy).
 The build uses Bash and the validator uses Python 3.
 
 ## Write a note
