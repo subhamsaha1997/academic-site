@@ -1,4 +1,5 @@
-<h2>A roofline for hierarchical satellite networks</h2>
+<h1>A roofline for hierarchical satellite networks</h1>
+<time datetime="2026-12">Dec 2026</time>
 <p>If I can serve six requests per transmission instead of two, can I
 serve more users? Watch where the multicast and XOR dots sit as you
 increase the relay rate from 18 to 30 packets/s.</p>
@@ -54,7 +55,7 @@ increase the relay rate from 18 to 30 packets/s.</p>
 </figure>
 <script src="../files/satellite-roofline.js" defer="defer"></script>
 
-<h3>Watch the bend pass the multicast point</h3>
+<h2>Watch the bend pass the multicast point</h2>
 <p>In this example each user needs one packet per second. The two LEO satellites can make
 24 transmissions per second between them. One transmission serves one
 request with unicast, two with multicast and six with a coded broadcast
@@ -76,7 +77,7 @@ which coding on the downlink buys us no extra users.</p>
 neither a faster relay alone nor a better downlink code alone will get me
 there. With the encoder at LEO, I need both.</p>
 
-<h3>How I drew the curve</h3>
+<h2>How I drew the curve</h2>
 <p>In October 2025, I drew three boxes in my notebook and wrote
 “Caching over the sky” above them. I was borrowing an idea from the
 <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html">Roofline model</a>.
@@ -154,7 +155,7 @@ along the curve.</p>
   different receivers require different transmission rates.</p>
 </details>
 
-<h3>Can I raise the roof without buying a faster link?</h3>
+<h2>Can I raise the roof without buying a faster link?</h2>
 <p>Go back to 18 packets/s. Both LEOs broadcast exactly the same XOR.
 Why send all three tiles to each satellite? If MEO forms the XOR, it
 only has to send two copies. If GEO forms it, the first link also carries
@@ -181,7 +182,7 @@ Improving the last-hop code moves a point along the curve.
 Changing what travels upstream changes the curve itself. At the same
 reuse of six on the downlink, the ceiling rises from 36 to 60 to 72 users.</p>
 
-<h3>How far can I trust this picture?</h3>
+<h2>How far can I trust this picture?</h2>
 <p>I counted delivery only. Each batch uses fresh tiles with the same
 side information pattern. If the network had to fill the caches first,
 I would charge those transmissions to the requests they benefit.
