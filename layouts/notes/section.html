@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section id="notes">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <ul class="note-list">
+    {{ range .RegularPages.ByDate.Reverse }}
+      <li>{{ partial "date.html" . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

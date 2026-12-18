@@ -1,0 +1,17 @@
+title = "Subham Saha"
+baseURL = "/"
+locale = "en"
+publishDir = "site"
+# Keep the original .html links portable under any MIT hosting directory.
+relativeURLs = true
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT", "404"]
+
+[markup.goldmark.renderer]
+  # The author's notes include HTML tables, subscripts and disclosure widgets.
+  unsafe = true
+
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [['\[', '\]'], ['$$', '$$']]
+    inline = [['\(', '\)'], ['$', '$']]

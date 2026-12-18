@@ -1,0 +1,43 @@
+{{ define "main" }}
+<section id="about">
+  <h2>About</h2>
+  {{ .Content }}
+</section>
+<section id="news">
+  <h2>News</h2>
+  {{ $news := sort hugo.Data.news "date" "desc" }}
+  {{ partial "news.html" (first 4 $news) }}
+  {{ with after 4 $news }}
+    <details>
+      <summary>More News ({{ len . }})</summary>
+      {{ partial "news.html" . }}
+    </details>
+  {{ end }}
+</section>
+<section id="research">
+  <h2>Research</h2>
+  {{ partial "research.html" . }}
+</section>
+<section id="publications">
+  <h2>Selected Publications</h2>
+  {{ partial "publications.html" (where hugo.Data.publications "selected" true) }}
+  {{ partial "thesis.html" . }}
+  {{ with where hugo.Data.publications "selected" "ne" true }}
+    <details>
+      <summary>Other Publications ({{ len . }})</summary>
+      {{ partial "publications.html" . }}
+    </details>
+  {{ end }}
+</section>
+<section id="quotes">
+  <h2>My Advisors Once Said</h2>
+  <p class="section-intro">A small collection of memorable words of wisdom, unsolicited advice, and other remarks picked up along the way.</p>
+  {{ partial "quotes.html" (where hugo.Data.quotes "selected" true) }}
+  {{ with where hugo.Data.quotes "selected" "ne" true }}
+    <details>
+      <summary>More Wisdom ({{ len . }})</summary>
+      {{ partial "quotes.html" . }}
+    </details>
+  {{ end }}
+</section>
+{{ end }}

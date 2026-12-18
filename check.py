@@ -10,11 +10,21 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.headings = 0
+        self.current = []
+        self.tags = set()
         self.path = path
         self.feed(path.read_text(encoding='utf-8'))
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        self.tags.add(tag)
+        if tag == 'h1':
+            self.headings += 1
+        if tag == 'a':
+            link = dict(attrs)
+            if link.get('aria-current') == 'page':
+                self.current.append(link['href'])
         for key, value in attrs:
             if key == 'id':
                 if value in self.ids:
@@ -25,20 +35,47 @@ class Page(HTMLParser):
 
 
 root = Path(__file__).resolve().parent / 'site'
-pages = {path: Page(path) for path in root.rglob('*.html')}
-if root / 'index.html' not in pages:
-    raise SystemExit('Run make first.')
+home = root / 'index.html'
+notes = root / 'notes.html'
+photos = root / 'photos.html'
+pages = {path: Page(path) for path in root.rglob('*.html') if path.is_file()}
+for name in ('index.html', 'notes.html', 'photos.html',
+             'notes/reflection-point.html', 'notes/satellite-roofline.html'):
+    if root / name not in pages:
+        outputs = ', '.join(str(p.relative_to(root)) for p in pages)
+        raise ValueError(f'Missing public URL {name}. Generated {outputs}')
+roof = pages[root / 'notes/satellite-roofline.html']
+if not {'meo-rate', 'roof-line', 'roof-gain'} <= roof.ids:
+    raise ValueError('Missing interactive roofline')
+if 'math' not in roof.tags:
+    raise ValueError('Roofline equations were not rendered')
+
 for path, page in pages.items():
+    is_page = path in (home, notes, photos) or path.parent == root / 'notes'
+    if is_page and (page.headings != 1 or 'theme-toggle' not in page.ids):
+        raise ValueError(f'{path.name} is missing its layout or has multiple titles')
+    targets = set()
     for link in page.links:
         url = urlsplit(link)
         if url.scheme or url.netloc:
             continue
         target = (path.parent / unquote(url.path)).resolve() if url.path else path
+        targets.add(target)
         if root not in target.parents or not target.is_file():
             raise ValueError(f'{path.name} links to missing file {link}')
         if url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
             raise ValueError(f'{path.name} links to missing section {link}')
+    if not is_page:
+        continue
+    if not {home, notes, photos} <= targets:
+        raise ValueError(f'Incomplete navigation on {path.name}')
+    if path != home:
+        current = [(path.parent / href).resolve() for href in page.current]
+        if current != [photos if path == photos else notes]:
+            raise ValueError(f'Wrong active navigation link on {path.name}')
+    if path == notes and not set((root / 'notes').glob('*.html')) <= targets:
+        raise ValueError('A published note is missing from the notes index')
 for font in re.findall(r'url\("([^"]+)"\)', (root / 'style.css').read_text(encoding='utf-8')):
     if not (root / font).is_file():
         raise ValueError(f'Missing asset {font}')
-print('Local links, anchors and assets passed.')
+print('Public URLs, navigation, local links, anchors, math and assets passed.')

@@ -1,0 +1,8 @@
+<div class="news">
+  {{ range . }}
+    <div class="news-item" data-date="{{ .date }}">
+      <span class="news-date">{{ time.Format "Jan 2006" .date }}</span>
+      <span class="news-text">{{ .text | markdownify }}</span>
+    </div>
+  {{ end }}
+</div>
