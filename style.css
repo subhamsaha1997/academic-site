@@ -271,23 +271,46 @@ figcaption { margin-top: 8px; font-size: .85rem; }
 }
 .roof-counts th:first-child { text-align: left; }
 .roof-counts tbody th { font-weight: normal; }
-.roof-counts td { width: 16%; }
+.roof-counts td, .roof-counts th { padding-left: .45em; }
+.roof-counts th:first-child { padding-left: 0; }
 .roof-plot {
-  max-width: 540px;
-  margin: 32px auto;
-  font-size: .92rem;
+  margin: 26px 0 36px;
+  font-size: .93rem;
+  line-height: 1.55;
 }
+.roof-plot svg { display: block; width: 100%; height: auto; }
+.roof-grid { stroke: var(--rule); }
+.roof-guide { stroke: var(--muted); }
+.roof-knee { stroke: #e8b575; }
+.light-theme .roof-knee { stroke: #9c5718; }
+#roof-line { stroke: var(--link); }
+#roof-points, #roof-limit { fill: var(--link); }
+.roof-plot svg text { paint-order: stroke; stroke: var(--background); stroke-width: 3; }
+.roof-control { margin: 14px 0; }
+.roof-control output { float: right; color: var(--link); font-weight: bold; }
 .roof-control input {
   display: block;
   width: 100%;
-  margin: 4px 0;
   height: 28px;
+  margin: 0;
   accent-color: var(--link);
   cursor: pointer;
 }
-#roof-hint { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 18px; }
-.roof-plot svg { display: block; width: 100%; height: auto; }
-.roof-grid { stroke: var(--rule); }
-#roof-line { stroke: var(--link); }
-#roof-points, #roof-limit { fill: var(--link); }
-#roof-results { margin: 14px 0 10px; text-align: center; color: var(--heading); }
+.roof-ticks { display: flex; justify-content: space-between; font-size: .84rem; color: var(--muted); }
+#roof-results {
+  margin: 15px 0 12px;
+  padding-left: 14px;
+  border-left: 2px solid var(--link);
+}
+#roof-gain { display: block; color: var(--heading); margin-bottom: 4px; }
+@media (max-width: 480px) {
+  .roof-counts { font-size: .83rem; }
+  .roof-plot { font-size: .87rem; }
+  .roof-plot svg { width: calc(100% + 20px); margin-left: -10px; }
+  .roof-plot svg text { font-size: 18px; }
+  #roof-limit { font-size: 16px; }
+  #roof-results { padding-left: 8px; }
+}
+@media (max-width: 360px) {
+  #roof-gain { font-size: .78rem; }
+}
