@@ -3,7 +3,7 @@
 The site uses [Hugo](https://gohugo.io/installation/) with local templates,
 fonts, CSS and JavaScript. Install the standard Hugo binary (the build check
 uses [v0.152.2](https://github.com/gohugoio/hugo/releases/tag/v0.152.2)).
-The Make targets also use Bash and Python 3 for validation.
+The build uses Bash and the validator uses Python 3.
 
 ## Write a note
 

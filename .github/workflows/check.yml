@@ -10,8 +10,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    outputs:
-      problem: ${{ steps.diagnosis.outputs.problem }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,34 +22,23 @@ jobs:
           tar xzf hugo.tar.gz hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Build production site
-        shell: bash
-        run: make build 2>&1 | tee "$RUNNER_TEMP/build.log"
+        run: make build
       - name: Validate published pages
-        shell: bash
-        run: python3 check.py 2>&1 | tee "$RUNNER_TEMP/build.log"
+        run: python3 check.py
       - name: Check a new Markdown draft
         run: |
           hugo new content notes/test-draft.md
           echo 'Inline $x^2$ and display math follow.' >> content/notes/test-draft.md
           printf '\n$$\nx^2\n$$\n' >> content/notes/test-draft.md
-          hugo --buildDrafts --destination "$RUNNER_TEMP/preview"
-          grep -q '<math' "$RUNNER_TEMP/preview/notes/test-draft.html"
-          grep -q 'test-draft.html' "$RUNNER_TEMP/preview/notes.html"
+          setsid make preview &
+          server=$!
+          trap 'kill -- -"$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry-connrefused --retry 5 http://localhost:1313/notes.html -o "$RUNNER_TEMP/list.html"
+          grep -q 'test-draft.html' "$RUNNER_TEMP/list.html"
+          curl -fsS http://localhost:1313/notes/test-draft.html -o "$RUNNER_TEMP/draft.html"
+          test "$(grep -o '<math' "$RUNNER_TEMP/draft.html" | wc -l)" -eq 2
+          kill -- -"$server"
+          trap - EXIT
           make check
           test ! -e site/notes/test-draft.html
           ! grep -q 'test-draft.html' site/notes.html
-
-      - name: Summarize the first build error
-        id: diagnosis
-        if: failure()
-        run: |
-          problem=$(grep -iE 'error:|failed to|panic:' "$RUNNER_TEMP/build.log" | head -1 | cut -c 1-240)
-          echo "problem=$problem" >> "$GITHUB_OUTPUT"
-
-  diagnosis:
-    needs: build
-    if: failure() && needs.build.outputs.problem != ''
-    name: ${{ needs.build.outputs.problem }}
-    runs-on: ubuntu-24.04
-    steps:
-      - run: echo 'See the build job for details.'

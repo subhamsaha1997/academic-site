@@ -13,7 +13,7 @@ check: build
 	python3 check.py
 
 preview:
-	hugo server --buildDrafts
+	hugo server --buildDrafts --renderToMemory
 
 serve: check
 	rsync -avz --delete site/ $(REMOTE_USER)@$(REMOTE_HOST):$(REMOTE_DIR)/

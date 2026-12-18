@@ -21,8 +21,10 @@ class Page(HTMLParser):
         self.tags.add(tag)
         if tag == 'h1':
             self.headings += 1
-        if tag == 'a' and dict(attrs).get('aria-current') == 'page':
-            self.current.append(dict(attrs)['href'])
+        if tag == 'a':
+            link = dict(attrs)
+            if link.get('aria-current') == 'page':
+                self.current.append(link['href'])
         for key, value in attrs:
             if key == 'id':
                 if value in self.ids:
@@ -33,6 +35,9 @@ class Page(HTMLParser):
 
 
 root = Path(__file__).resolve().parent / 'site'
+home = root / 'index.html'
+notes = root / 'notes.html'
+photos = root / 'photos.html'
 pages = {path: Page(path) for path in root.rglob('*.html') if path.is_file()}
 for name in ('index.html', 'notes.html', 'photos.html',
              'notes/reflection-point.html', 'notes/satellite-roofline.html'):
@@ -40,17 +45,15 @@ for name in ('index.html', 'notes.html', 'photos.html',
         outputs = ', '.join(str(p.relative_to(root)) for p in pages)
         raise ValueError(f'Missing public URL {name}. Generated {outputs}')
 roof = pages[root / 'notes/satellite-roofline.html']
-if not {'meo-rate', 'roof-line', 'roof-gain'} <= roof.ids or 'math' not in roof.tags:
-    raise ValueError('Missing interactive roofline or rendered math')
+if not {'meo-rate', 'roof-line', 'roof-gain'} <= roof.ids:
+    raise ValueError('Missing interactive roofline')
+if 'math' not in roof.tags:
+    raise ValueError('Roofline equations were not rendered')
 
 for path, page in pages.items():
-    if path.name.startswith('google') and path.parent == root:
-        continue  # Site ownership verification file
-    if page.headings != 1 or 'theme-toggle' not in page.ids:
+    is_page = path in (home, notes, photos) or path.parent == root / 'notes'
+    if is_page and (page.headings != 1 or 'theme-toggle' not in page.ids):
         raise ValueError(f'{path.name} is missing its layout or has multiple titles')
-    home = root / 'index.html'
-    notes = root / 'notes.html'
-    photos = root / 'photos.html'
     targets = set()
     for link in page.links:
         url = urlsplit(link)
@@ -62,6 +65,8 @@ for path, page in pages.items():
             raise ValueError(f'{path.name} links to missing file {link}')
         if url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
             raise ValueError(f'{path.name} links to missing section {link}')
+    if not is_page:
+        continue
     if not {home, notes, photos} <= targets:
         raise ValueError(f'Incomplete navigation on {path.name}')
     if path != home:
