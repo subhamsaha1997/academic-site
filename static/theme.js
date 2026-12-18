@@ -31,26 +31,5 @@
         // The toggle still works when the browser disallows storage.
       }
     });
-
-    const links = [...document.querySelectorAll('.side-nav a[href^="#"]')];
-    if (!links.length) return;
-    const sections = links.map(link => document.querySelector(link.hash));
-    function highlight() {
-      let current = 0;
-      sections.forEach((section, i) => {
-        if (section.getBoundingClientRect().top <= 80) current = i;
-      });
-      if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
-        current = links.length - 1;
-      }
-      links.forEach((link, i) => {
-        if (i === current) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
-    }
-    highlight();
-    window.addEventListener("scroll", highlight, { passive: true });
-    window.addEventListener("resize", highlight);
-    document.addEventListener("toggle", highlight, true);
   });
 })();

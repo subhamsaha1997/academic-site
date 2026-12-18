@@ -1,0 +1,23 @@
+<div class="profile">
+  <div>
+    <p class="role">PhD candidate at MIT</p>
+    <p class="affiliation">LIDS, AeroAstro</p>
+    <p class="contact">subhams at mit dot edu</p>
+  </div>
+  <img class="profile-photo" src="images/profile.webp" alt="{{ site.Title }}" width="150" height="114">
+  <div class="social-links">
+    <a href="https://scholar.google.com/citations?user=6ZqveaIAAAAJ&amp;hl=en">Google Scholar</a>
+    <a href="https://github.com/subhamsaha1997">GitHub</a>
+    <a href="https://www.linkedin.com/in/subham-saha-iist2016/">LinkedIn</a>
+    {{ if fileExists "static/files/cv.pdf" }}<a href="files/cv.pdf">CV [PDF]</a>{{ end }}
+  </div>
+</div>
+<nav class="section-nav" aria-label="On this page">
+  <a href="#about">About</a>
+  <a href="#research">Research</a>
+  <a href="#publications">Publications</a>
+  <span>
+    <a href="#news">News</a>
+    <a href="#quotes">My Advisors Once Said</a>
+  </span>
+</nav>

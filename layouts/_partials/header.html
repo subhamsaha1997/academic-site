@@ -1,5 +1,9 @@
 <header class="site-header">
-  <a class="site-name" href="/index.html">{{ site.Title }}</a>
+  {{ if .IsHome }}
+    <h1 class="site-name">{{ site.Title }}</h1>
+  {{ else }}
+    <a class="site-name" href="/index.html">{{ site.Title }}</a>
+  {{ end }}
   {{ partial "nav.html" . }}
   {{ partial "toggle.html" . }}
 </header>

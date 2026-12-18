@@ -9,6 +9,7 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.ids = set()
+        self.sections = []
         self.links = []
         self.headings = 0
         self.current = []
@@ -30,6 +31,8 @@ class Page(HTMLParser):
                 if value in self.ids:
                     raise ValueError(f'{self.path} has duplicate id {value}')
                 self.ids.add(value)
+                if tag == 'section':
+                    self.sections.append(value)
             if key in ('src', 'href'):
                 self.links.append(value)
 
@@ -44,6 +47,11 @@ for name in ('index.html', 'notes.html', 'photos.html',
     if root / name not in pages:
         outputs = ', '.join(str(p.relative_to(root)) for p in pages)
         raise ValueError(f'Missing public URL {name}. Generated {outputs}')
+sections = pages[home].sections
+jumps = [link[1:] for link in pages[home].links if link.startswith('#') and link[1:] in sections]
+if not sections or jumps != sections:
+    raise ValueError('Homepage links must follow the order of the sections')
+
 roof = pages[root / 'notes/satellite-roofline.html']
 if not {'meo-rate', 'roof-line', 'roof-gain'} <= roof.ids:
     raise ValueError('Missing interactive roofline')
@@ -69,10 +77,10 @@ for path, page in pages.items():
         continue
     if not {home, notes, photos} <= targets:
         raise ValueError(f'Incomplete navigation on {path.name}')
-    if path != home:
-        current = [(path.parent / href).resolve() for href in page.current]
-        if current != [photos if path == photos else notes]:
-            raise ValueError(f'Wrong active navigation link on {path.name}')
+    current = [(path.parent / href).resolve() for href in page.current]
+    expected = notes if path.parent == root / 'notes' else path
+    if current != [expected]:
+        raise ValueError(f'Wrong active navigation link on {path.name}')
     if path == notes and not set((root / 'notes').glob('*.html')) <= targets:
         raise ValueError('A published note is missing from the notes index')
 for font in re.findall(r'url\("([^"]+)"\)', (root / 'style.css').read_text(encoding='utf-8')):
