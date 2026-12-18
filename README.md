@@ -48,7 +48,7 @@ lines for display equations. Link to downloads with `[PDF](../files/paper.pdf)`.
 
 For interactive figures, see `{{< roofline >}}` in the satellite note.
 Its markup lives in `layouts/_shortcodes/roofline.html` and its behavior in
-`static/files/satellite-roofline.js`. The initial plot works without
+`assets/files/satellite-roofline.js`. The initial plot works without
 JavaScript. Markdown allows raw HTML for the author's tables and details
 blocks, so review contributions before publishing them.
 
@@ -58,6 +58,10 @@ blocks, so review contributions before publishing them.
 - `make check` rebuilds `site/` without drafts and checks the public URLs,
   links, navigation, anchors, math and assets. Use `make` or `./build.sh`
   for a production build alone.
+- Hugo includes a content hash in the CSS and JavaScript filenames so
+  browsers fetch the matching assets after a layout change. Deploy the
+  entire build, including the new filenames. The original filenames stay
+  available for older pages.
 - To inspect the exact output, run `python3 -m http.server 8000 --directory site`
   and open <http://localhost:8000/>.
 - **`make serve` deploys to MIT.** It runs `make check` first, then syncs
@@ -76,7 +80,7 @@ blocks, so review contributions before publishing them.
   filenames, captions and alt text in `content/photos.md`. Store the original
   and a matching WebP preview in `static/images/photos/`.
 - Everything in `static/` is public. A file at `static/files/cv.pdf`
-  enables the CV link. Edit `static/style.css` and `static/theme.js` for
+  enables the CV link. Edit `assets/style.css` and `assets/theme.js` for
   appearance and theme behavior. Both menus use `layouts/_partials/nav.html`.
 
 ## Updating web assets

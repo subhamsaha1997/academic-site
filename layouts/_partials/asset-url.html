@@ -1,0 +1,4 @@
+{{- /* Keep the original file available to pages cached before the redesign. */ -}}
+{{- $source := resources.Get . -}}
+{{- $source.Publish -}}
+{{- return ($source | fingerprint "sha256").RelPermalink -}}
