@@ -69,8 +69,8 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
   max-width: 960px;
   margin: 33px auto 80px;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 64px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 44px;
   align-items: start;
 }
 
@@ -89,7 +89,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
   object-fit: cover;
   object-position: 50% 30%;
   border-radius: 3px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 h1, h2, h3 { color: var(--heading); line-height: 1.45; }
 h1, h2 { font-size: 1.45rem; }
@@ -100,17 +100,25 @@ h1, .role { margin: 0 0 2px; }
   font-size: .84rem;
   margin: 0;
 }
-.side-nav, .social-links {
+.side-nav {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+  margin-top: 16px;
+  line-height: 1.6;
 }
-.side-nav { margin-top: 22px; }
 .side-nav a { color: var(--text); }
-.sidebar-rule { border-top: 1px solid var(--rule); margin: 20px 0 16px; }
-.social-links { margin-top: 12px; }
+.sidebar-rule { border-top: 1px solid var(--rule); margin: 14px 0 12px; }
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.social-links span { margin: 0 .35em; }
 .social-links a { color: var(--muted); }
+.social-links a[href$="cv.pdf"] { flex-basis: 100%; }
 .side-nav a[aria-current], .social-links a:hover { color: var(--link); }
 #theme-toggle {
   position: fixed;
@@ -195,7 +203,7 @@ figcaption { margin-top: 8px; font-size: .85rem; }
 
 @media (max-height: 810px) and (min-width: 781px) {
   .profile-photo { max-height: max(155px, 23vh); margin-bottom: 14px; }
-  .side-nav, .social-links { margin-top: 10px; gap: 0; }
+  .side-nav { margin-top: 10px; gap: 0; }
   .sidebar-rule { margin: 12px 0; }
 }
 @media (max-width: 1100px) {
@@ -203,10 +211,6 @@ figcaption { margin-top: 8px; font-size: .85rem; }
   main { position: relative; }
   main #theme-toggle { right: 0; top: 0; }
   main > section:first-of-type h2 { padding-right: 48px; }
-}
-@media (min-width: 781px) and (max-width: 980px) {
-  .page { grid-template-columns: 255px minmax(0, 1fr); gap: 38px; }
-  .contact { font-size: .77rem; }
 }
 @media (max-width: 780px) {
   .page {
@@ -223,18 +227,19 @@ figcaption { margin-top: 8px; font-size: .85rem; }
   .subpage .contact, .subpage .social-links, .subpage .sidebar-rule { display: none; }
   .subpage h1 { padding-right: 48px; }
   .subpage .side-nav { border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
-  .profile-photo { width: 60%; max-width: 240px; margin-bottom: 16px; }
-  .side-nav, .social-links {
+  .profile-photo { width: 60%; max-width: 240px; }
+  .side-nav {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0;
-    margin-right: -12px;
+    margin-top: 14px;
+    line-height: inherit;
   }
-  .side-nav { margin-top: 14px; }
-  .side-nav a, .social-links a { display: block; padding: 4px 0; margin-right: 16px; }
+  .side-nav a { padding: 4px 0; margin-right: 16px; }
   .sidebar-rule { margin: 12px 0; }
   .social-links { margin-top: 4px; }
-  .social-links a { margin-right: 14px; }
+  .social-links a { padding: 4px 0; }
+  .social-links span { margin: 0 .6em; }
   section + section { padding-top: 30px; margin-top: 32px; }
   main > section:first-of-type h2 { padding-right: 0; }
 }
