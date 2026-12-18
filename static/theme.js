@@ -1,34 +1,41 @@
-// Apply the preference before the first paint, including on nested notes.
+// Apply the saved palette before the stylesheet loads.
 (() => {
   const root = document.documentElement;
-  function setLight(light) {
+  let button;
+
+  function apply(light) {
     root.classList.toggle("light-theme", light);
-    const button = document.getElementById("theme-toggle");
     if (button) {
-      button.hidden = false;
-      button.textContent = light ? "☾" : "☀︎";
       button.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
     }
   }
+
   function restore() {
     try {
-      setLight(localStorage.getItem("theme") === "light");
+      apply(localStorage.getItem("theme") === "light");
     } catch {
-      setLight(root.classList.contains("light-theme"));
+      // Keep the current page usable when the browser blocks storage.
+      apply(root.classList.contains("light-theme"));
     }
   }
 
   restore();
   window.addEventListener("pageshow", restore);
-  window.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("storage", event => {
+    if (event.key === "theme" || event.key === null) restore();
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    button = document.getElementById("theme-toggle");
     restore();
-    document.getElementById("theme-toggle").addEventListener("click", () => {
+    button.hidden = false;
+    button.addEventListener("click", () => {
       const light = !root.classList.contains("light-theme");
-      setLight(light);
+      apply(light);
       try {
         localStorage.setItem("theme", light ? "light" : "dark");
       } catch {
-        // The toggle still works when the browser disallows storage.
+        // The selection still applies to this page.
       }
     });
   });

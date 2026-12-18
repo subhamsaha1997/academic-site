@@ -77,6 +77,8 @@ for path, page in pages.items():
         continue
     if not {home, notes, photos} <= targets:
         raise ValueError(f'Incomplete navigation on {path.name}')
+    if not {root / 'style.css', root / 'theme.js'} <= targets:
+        raise ValueError(f'Missing shared theme assets on {path.name}')
     current = [(path.parent / href).resolve() for href in page.current]
     expected = notes if path.parent == root / 'notes' else path
     if current != [expected]:

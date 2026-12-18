@@ -4,21 +4,6 @@
   <h2>About</h2>
   {{ .Content }}
 </section>
-<section id="research">
-  <h2>Research</h2>
-  {{ partial "research.html" . }}
-</section>
-<section id="publications">
-  <h2>Selected Publications</h2>
-  {{ partial "publications.html" (where hugo.Data.publications "selected" true) }}
-  {{ partial "thesis.html" . }}
-  {{ with where hugo.Data.publications "selected" "ne" true }}
-    <details>
-      <summary>Other Publications ({{ len . }})</summary>
-      {{ partial "publications.html" . }}
-    </details>
-  {{ end }}
-</section>
 <section id="news">
   <h2>News</h2>
   {{ $news := sort hugo.Data.news "date" "desc" }}
@@ -27,6 +12,21 @@
     <details>
       <summary>More News ({{ len . }})</summary>
       {{ partial "news.html" . }}
+    </details>
+  {{ end }}
+</section>
+<section id="research">
+  <h2>Research</h2>
+  {{ partial "research.html" . }}
+</section>
+<section id="publications">
+  <h2>Publications</h2>
+  {{ partial "publications.html" (where hugo.Data.publications "selected" true) }}
+  {{ partial "thesis.html" . }}
+  {{ with where hugo.Data.publications "selected" "ne" true }}
+    <details>
+      <summary>Other Publications ({{ len . }})</summary>
+      {{ partial "publications.html" . }}
     </details>
   {{ end }}
 </section>
