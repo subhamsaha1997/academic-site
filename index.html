@@ -3,64 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Subham Saha — Academic Website</title>
-  <meta name="description" content="Subham's Big Fat Academic Website.">
-  <link rel="stylesheet" href="style.css">
-  <script src="publications.js" defer></script>
-  <script src="theme.js" defer></script>
-  <script src="news.js" defer></script>
-  <script src="quotes.js" defer></script>
+  <title>{{title}}Subham Saha</title>
+  <meta name="description" content="{{description}}">
+  <link rel="icon" href="{{root}}favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}style.css">
+  <script src="{{root}}theme.js"></script>
 </head>
-<body>
+<body{{page-class}}>
+  <a class="skip" href="#main">Skip to content</a>
   <div class="page">
     <aside class="sidebar">
-      <img class="profile-photo" src="images/profile.jpg" alt="Subham Saha">
-      <h1>Subham Saha</h1>
+      <a class="portrait" href="{{root}}index.html" aria-label="Subham Saha, home">
+        <img class="profile-photo" src="{{root}}images/profile.webp" alt="Subham Saha">
+      </a>
+      <h1><a href="{{root}}index.html">Subham Saha</a></h1>
       <p class="role">PhD candidate</p>
       <p class="affiliation">LIDS, AeroAstro, MIT</p>
-
       <nav class="side-nav" aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#news">News</a>
-        <a href="#research">Research</a>
-        <a href="#quotes">My Advisors Once Said</a>
-        <a href="photos.html">Photos</a>
+        <a href="{{home}}#about">About</a>
+        <a href="{{home}}#news">News</a>
+        <a href="{{home}}#research">Research</a>
+        <a href="{{home}}#publications">Publications</a>
+        <a href="{{root}}notes.html">Notes</a>
+        <a href="{{home}}#quotes">My Advisors Once Said</a>
+        <a href="{{root}}photos.html">Photos</a>
       </nav>
-
       <div class="sidebar-rule"></div>
       <div class="contact">Contact: subhams at mit dot edu</div>
       <div class="social-links">
-        <a href="https://scholar.google.com/citations?user=6ZqveaIAAAAJ&hl=en">Google Scholar</a>
+        <a href="https://scholar.google.com/citations?user=6ZqveaIAAAAJ&amp;hl=en">Google Scholar</a>
+        <a href="https://github.com/subhamsaha1997">GitHub</a>
         <a href="https://www.linkedin.com/in/subham-saha-iist2016/">LinkedIn</a>
+        {{cv}}
       </div>
     </aside>
-
-    <main class="main-content">
-      <button id="theme-toggle" type="button" aria-label="Switch to light theme">
-        ☀
-      </button>
-      <section id="about" class="content-section">
-        <h2>About</h2>
-        <div class="section-body">
-          <!-- ABOUT CONTENT -->
-        </div>
-      </section>
-
-      <section id="news" class="content-section">
-        <!-- NEWS CONTENT -->
-      </section>
-
-      <section id="research" class="content-section">
-        <h2>Research</h2>
-        <div class="section-body">
-          <!-- RESEARCH CONTENT -->
-        </div>
-      </section>
-
-      <section id="quotes">
-        <!-- QUOTES CONTENT -->
-      </section>
-
+    <main id="main" tabindex="-1">
+      <button id="theme-toggle" type="button" hidden aria-label="Switch to light theme">☀</button>
+      {{content}}
     </main>
   </div>
 </body>
