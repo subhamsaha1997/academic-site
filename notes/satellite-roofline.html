@@ -1,0 +1,195 @@
+<h2>A roofline for hierarchical satellite networks</h2>
+<p>Suppose a satellite can serve six users per transmission instead of two. How many more users can the network serve? In the example below, the answer is zero.</p>
+
+<p>In October 2025, I drew three boxes in my notebook, labelled GEO, MEO and
+LEO. Above them I wrote “Caching over the sky”. I was trying to borrow an
+idea from computer architecture. The <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html">Roofline model</a>
+asks how much computation we get out of each byte moved from memory.
+For a satellite, I wanted to ask how many requests we can satisfy with
+each packet we transmit. Imagine a file travelling from a satellite in
+geostationary orbit (GEO), through a relay in medium Earth orbit (MEO),
+to satellites in low Earth orbit (LEO) that serve users on the ground.</p>
+
+<h3>One packet, three ways to reuse it</h3>
+<p>Imagine three people asking for the same map tile. If they ask together,
+one broadcast may reach all three. If they ask hours apart, a satellite
+can fetch the tile once, keep it in its cache and send it down three times.
+In the second case the reuse is three on the incoming link and one on
+the downlink.</p>
+
+<p>Now let the three people ask for <em>different</em> tiles, A, B and C.
+Suppose each person already has the other two. A broadcast of
+<strong>A ⊕ B ⊕ C</strong> serves all three. The person who wants A
+can XOR the broadcast with B and C to recover A. This is the idea behind
+<a href="https://arxiv.org/abs/1209.5807">coded multicasting</a>.</p>
+
+<p>These examples give me a way to count all three kinds of reuse. I count a
+request once, when its user can reconstruct the requested data. Then I ask
+how much traffic it took at <em>each</em> layer.</p>
+
+<h3>Counting from the user back to the source</h3>
+<p>Consider a delivery batch with <var>D</var> fulfilled requests, each for
+one packet. Let <var>T<sub>i</sub></var> count transmissions of that size
+across layer <var>i</var>, including retransmissions. Count a broadcast once,
+however many receivers hear it. Define the operational intensity</p>
+
+<p class="roof-eq">γ<sub>i</sub> = D / T<sub>i</sub>.</p>
+
+<p>For unequal sizes, use requested payload bits delivered to users divided
+by bits transmitted at that layer, with rates in matching units. A layer
+that carries no traffic imposes no transmission constraint on this batch.</p>
+
+<p>Let <var>r<sub>i</sub></var> be the aggregate packet budget per second at
+layer <var>i</var>. Use G for GEO to MEO, M for MEO to LEO and L for
+LEO to users. Suppose <var>N</var> active users each request
+<var>λ</var> packets per second. Repeating the same demand mix requires
+<var>Nλ / D</var> batches per second. At every layer we must have</p>
+
+<p class="roof-eq">(Nλ / D) T<sub>i</sub> ≤ r<sub>i</sub>.</p>
+
+<p>If each of <var>n<sub>L</sub></var> LEO satellites can maintain
+<var>n<sub>s</sub></var> sessions, write <var>S = n<sub>L</sub> n<sub>s</sub></var>.
+Combining the four limits gives the roofline for this delivery scheme.</p>
+
+<p class="roof-eq">N ≤ min { S, r<sub>G</sub>γ<sub>G</sub> / λ,
+r<sub>M</sub>γ<sub>M</sub> / λ, r<sub>L</sub>γ<sub>L</sub> / λ }.</p>
+
+<p>There is a trap in using the same γ everywhere. With fixed link budgets,
+the smallest <var>r<sub>i</sub></var> would always give the tightest
+transmission limit. Keeping three counts lets us see when the bottleneck
+moves. It also matters that the counts come from the <em>same</em> scheme.
+The best reuse factors at different layers may be incompatible.</p>
+
+<h3>Twelve requests for three tiles</h3>
+<p>Take one GEO satellite, one MEO relay and two LEO satellites. Each LEO
+serves six people. Two want A, two want B and two want C. Everyone already
+holds the two tiles they did not request. I keep that cache state fixed
+across all three schemes.</p>
+
+<p>GEO sends the three tiles once to MEO. The relay keeps a copy and sends
+the three tiles separately to each LEO over point-to-point links. That
+costs three transmissions at G and six at M. So γ<sub>G</sub> = 4 and
+γ<sub>M</sub> = 2. Only the last hop changes.</p>
+
+<table class="roof-counts">
+  <caption>LEO transmissions per batch, summed over both satellites</caption>
+  <thead><tr><th scope="col">Delivery</th><th scope="col">T<sub>L</sub></th><th scope="col">γ<sub>L</sub></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Unicast to each user</th><td>12</td><td>1</td></tr>
+    <tr><th scope="row">Broadcast each tile</th><td>6</td><td>2</td></tr>
+    <tr><th scope="row">Broadcast one XOR per LEO</th><td>2</td><td>6</td></tr>
+  </tbody>
+</table>
+
+<p>For an illustrative calculation, let GEO send 15 packets per second,
+MEO send 18 and each LEO send 12. Each LEO can hold
+36 sessions. Each user needs one new packet per second. Successive batches
+use fresh tile triples with the same request pattern.</p>
+
+<p>GEO can supply 15 × 4 = 60 users. MEO can supply 18 × 2 = 36.
+The session limit is 72. Let’s vary the MEO budget and last-hop reuse while keeping everything else fixed. The bound reduces to</p>
+
+<p class="roof-eq">N ≤ min { 60, 2r<sub>M</sub>, 24γ<sub>L</sub> }.</p>
+
+<figure class="roof-plot" id="satellite-roofline">
+  <div class="roof-control" hidden="hidden">
+    <label for="meo-rate">MEO budget · <output id="rate-label" for="meo-rate">18</output> packets/s</label>
+    <input id="meo-rate" aria-describedby="roof-hint" type="range" min="6" max="36" step="6" value="18" />
+    <span id="roof-hint">Try moving the relay budget from 18 to 30.</span>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 248" role="img" aria-labelledby="roof-title roof-desc">
+    <title id="roof-title">User ceiling as a function of LEO reuse</title>
+    <desc id="roof-desc">The ceiling rises by 24 users per unit of reuse until it reaches 36 users at a reuse of 1.5. It then stays flat.</desc>
+    <g fill="currentColor" font-size="16">
+      <text x="42" y="18">Active users</text>
+      <g text-anchor="end">
+        <text x="32" y="189">0</text><text x="32" y="165">12</text>
+        <text x="32" y="141">24</text><text x="32" y="117">36</text>
+        <text x="32" y="93">48</text><text x="32" y="69">60</text>
+        <text x="32" y="45">72</text>
+      </g>
+      <g text-anchor="middle">
+        <text x="42" y="206">0</text><text x="104" y="206">1</text>
+        <text x="166" y="206">2</text><text x="228" y="206">3</text>
+        <text x="290" y="206">4</text><text x="352" y="206">5</text>
+        <text x="414" y="206">6</text>
+        <text x="228" y="237">Requests per LEO transmission</text>
+      </g>
+    </g>
+    <g fill="none">
+      <path class="roof-grid" d="M42 40H414 M42 64H414 M42 88H414 M42 112H414 M42 136H414 M42 160H414"/>
+      <path stroke="currentColor" d="M42 40V184H420"/>
+      <path stroke="currentColor" stroke-dasharray="5 5" d="M42 184L228 40"/>
+      <path id="roof-line" d="M42 184L135 112H414" stroke-width="3"/>
+    </g>
+    <g id="roof-points">
+      <circle cx="104" cy="136" r="5"/><circle cx="166" cy="112" r="5"/><circle cx="414" cy="112" r="5"/>
+    </g>
+    <text id="roof-limit" x="414" y="100" text-anchor="end" font-size="16">MEO · 36</text>
+  </svg>
+  <p id="roof-results" aria-live="polite">Unicast 24 · Multicast 36 · XOR 36</p>
+  <figcaption>The dashed line shows the LEO limit alone. The solid line includes every layer.
+  The dots mark the three schemes in the table. The line between them is a bound.
+  A particular demand pattern may only allow some reuse values.</figcaption>
+</figure>
+<script src="../files/satellite-roofline.js" defer="defer"></script>
+
+<p>At 18 packets/s, MEO can forward three batches per second. For those
+36 users, multicast spends 18 of the 24 available LEO transmissions per
+second. Coding cuts that to six. <strong>We have freed 12 transmissions
+per second and gained zero users.</strong> I would still take the saving
+if I could use those slots for other traffic.</p>
+
+<p>How fast must the relay be before coding helps? Multicast alone
+supports up to 24 × 2 = 48 users on the last hop. Coding can raise the
+network ceiling only once MEO can supply <em>more</em> than 48 users.
+Since γ<sub>M</sub> = 2, that requires more than 24 packets/s from MEO.</p>
+
+<p>At 30 packets/s from MEO, the upstream ceiling
+reaches 60 users. Multicast stops at 48, while coding can now reach 60.
+The bend in the curve moves from 36 / 24 = 1.5 to 60 / 24 = 2.5, just
+past the multicast point.</p>
+
+<h3>Where should we form the XOR?</h3>
+<p>Go back to the original MEO budget of 18 packets/s. If both LEO satellites
+will broadcast the very same XOR, why send them all three tiles?</p>
+
+<p>Suppose GEO knows the requests and the cache contents in time. It can
+form the XOR once. MEO now receives one packet and forwards two copies.
+The transmission counts per batch fall from (3, 6, 2) to (1, 2, 2).
+The reuse factors become (12, 6, 6). The new bound is</p>
+
+<p class="roof-eq">N ≤ min { 72, 180, 108, 144 } = 72.</p>
+
+<p>We can check this one by hand. Pipeline six batches per second.
+GEO sends six packets, MEO sends twelve, and each LEO broadcasts six.
+All three budgets hold and both satellites fill their 36 sessions.
+The last-hop transmission is identical in the two coded schemes.
+Moving the encoder upstream doubles the number of users in this example.</p>
+
+<h3>What did we leave out?</h3>
+<p>I have counted the delivery phase only. If caches need filling over
+these same links, charge those transmissions to the batches that benefit
+from them. For instance, six extra MEO transmissions per batch would
+halve the original γ<sub>M</sub> from two to one. Cache placement can
+change the answer as much as the delivery code.</p>
+
+<p>The schedule assumes balanced loads, independent links that can operate
+concurrently, reliable reception at a common packet rate and enough time
+to pipeline the batches. A moving constellation may violate all four.
+When a multicast has to slow down for a weak receiver, I would count
+airtime instead of packets. With shared radios or short contact windows,
+the aggregate bound alone cannot certify a feasible schedule.</p>
+
+<p>That leaves me with a question. Given the next few contact windows,
+<strong>how far upstream can we move the encoder before the cost of
+learning who has which tiles outweighs the transmissions we save?</strong></p>
+
+<h3>Further reading</h3>
+<p>Williams, Waterman and Patterson’s
+<a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html">Roofline paper</a>
+motivated the plot. For the distinction between cache placement and delivery,
+see Maddah-Ali and Niesen’s
+<a href="https://arxiv.org/abs/1209.5807">Fundamental Limits of Caching</a>.
+Karamchandani, Niesen, Maddah-Ali and Diggavi study coding within and across
+cache layers in <a href="https://arxiv.org/abs/1403.7007">Hierarchical Coded Caching</a>.</p>

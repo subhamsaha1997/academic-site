@@ -250,3 +250,44 @@ figcaption { margin-top: 8px; font-size: .85rem; }
   .photo-grid { grid-template-columns: 1fr; }
   .news-item { gap: 8px; }
 }
+
+/* Satellite roofline note */
+.roof-eq {
+  text-align: center;
+  color: var(--heading);
+  line-height: 1.65;
+  text-wrap: balance;
+}
+.roof-counts {
+  width: 100%;
+  margin: 0 0 24px;
+  border-collapse: collapse;
+}
+.roof-counts caption { color: var(--muted); font-size: .88rem; text-align: left; }
+.roof-counts th, .roof-counts td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+.roof-counts th:first-child { text-align: left; }
+.roof-counts tbody th { font-weight: normal; }
+.roof-counts td { width: 16%; }
+.roof-plot {
+  max-width: 540px;
+  margin: 32px auto;
+  font-size: .92rem;
+}
+.roof-control input {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  height: 28px;
+  accent-color: var(--link);
+  cursor: pointer;
+}
+#roof-hint { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 18px; }
+.roof-plot svg { display: block; width: 100%; height: auto; }
+.roof-grid { stroke: var(--rule); }
+#roof-line { stroke: var(--link); }
+#roof-points, #roof-limit { fill: var(--link); }
+#roof-results { margin: 14px 0 10px; text-align: center; color: var(--heading); }
