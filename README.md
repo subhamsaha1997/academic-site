@@ -12,7 +12,10 @@ Python command above for a local preview.
 
 ## Editing the site
 
-- `index.html` is the shared page template, including the sidebar.
+- `index.html` is the shared page template. Edit the homepage profile and
+  section links in `content/sidebar.html`. Notes, individual articles and
+  Photos use `content/header.html`. Both menus get their page links from
+  `render()` in `build.py`.
 - `content/about.html`, `content/research.html`, `content/thesis.html` and
   `content/photos.html` are regular HTML fragments.
 - Add news items in `content/news.html` with a `data-date="YYYY-MM-DD"`.
@@ -29,13 +32,16 @@ Python command above for a local preview.
 ## Adding a note
 
 Add a file such as `notes/2027-01-sampling.html`. Each file produces a
-standalone page and an index entry in reverse filename order. Start with an
-`h2` title and a short opening paragraph, which doubles as the index summary.
+standalone page and an index entry. Start with an `h1` title, an optional
+publication month and a short opening paragraph for the page description.
+The index lists dated notes newest first, followed by undated notes.
+Ties use reverse filename order. Use `h2` for sections.
 
 ```html
-<h2>When should a sensor sample?</h2>
+<h1>When should a sensor sample?</h1>
+<time datetime="2027-01">Jan 2027</time>
 <p>What changes when the last packet is still in flight?</p>
-<h3>A small example</h3>
+<h2>A small example</h2>
 <p>...</p>
 ```
 

@@ -9,38 +9,11 @@
   <link rel="stylesheet" href="{{root}}style.css">
   <script src="{{root}}theme.js"></script>
 </head>
-<body{{page-class}}>
+<body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="page">
-    <aside class="sidebar">
-      <a class="portrait" href="{{root}}index.html" aria-label="Subham Saha, home">
-        <img class="profile-photo" src="{{root}}images/profile.webp" alt="Subham Saha">
-      </a>
-      <h1><a href="{{root}}index.html">Subham Saha</a></h1>
-      <p class="role">PhD candidate</p>
-      <p class="affiliation">LIDS, AeroAstro, MIT</p>
-      <nav class="side-nav" aria-label="Main navigation">
-        <a href="{{home}}#about">About</a>
-        <a href="{{home}}#news">News</a>
-        <a href="{{home}}#research">Research</a>
-        <a href="{{home}}#publications">Publications</a>
-        <a href="{{root}}notes.html">Notes</a>
-        <a href="{{home}}#quotes">My Advisors Once Said</a>
-        <a href="{{root}}photos.html">Photos</a>
-      </nav>
-      <div class="sidebar-rule"></div>
-      <div class="contact">subhams at mit dot edu</div>
-      <div class="social-links">
-        <a href="https://scholar.google.com/citations?user=6ZqveaIAAAAJ&amp;hl=en" aria-label="Google Scholar">Scholar</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://github.com/subhamsaha1997">GitHub</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://www.linkedin.com/in/subham-saha-iist2016/">LinkedIn</a>
-        {{cv}}
-      </div>
-    </aside>
+  <div id="top" class="{{layout}}">
+    {{navigation}}
     <main id="main" tabindex="-1">
-      <button id="theme-toggle" type="button" hidden aria-label="Switch to light theme">☀</button>
       {{content}}
     </main>
   </div>

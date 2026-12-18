@@ -15,15 +15,29 @@ def read(path):
 
 def render(path, title, description, content, active=None):
     prefix = '../' if '/' in path else ''
-    cv = '<a href="{{root}}files/cv.pdf">CV [PDF]</a>' if (ROOT / 'files/cv.pdf').is_file() else ''
-    html = read(ROOT / 'index.html').replace('{{cv}}', cv)
+    toggle = ('<button id="theme-toggle" type="button" hidden '
+              'aria-label="Switch to light theme">☀</button>')
+    pages = [('notes.html', 'Notes'), ('photos.html', 'Photos')]
     if active:
-        link = 'href="{{root}}' + active + '"'
-        html = html.replace(link, link + ' aria-current="page"')
-    html = (html.replace('{{title}}', escape(title) + ' — ' if title else '')
-            .replace('{{page-class}}', ' class="subpage"' if active else '')
+        pages.insert(0, ('index.html', 'Home'))
+        navigation = read(CONTENT / 'header.html').replace('{{toggle}}', toggle)
+        layout = 'standalone'
+    else:
+        cv = '<a href="files/cv.pdf">CV [PDF]</a>' if (ROOT / 'files/cv.pdf').is_file() else ''
+        navigation = read(CONTENT / 'sidebar.html').replace('{{cv}}', cv)
+        content = toggle + '\n' + content
+        layout = 'page'
+
+    links = []
+    for target, label in pages:
+        current = ' aria-current="page"' if active == target else ''
+        links.append(f'<a href="{prefix}{target}"{current}>{label}</a>')
+    html = (read(ROOT / 'index.html')
+            .replace('{{navigation}}', navigation)
+            .replace('{{pages}}', '\n    '.join(links))
+            .replace('{{layout}}', layout)
+            .replace('{{title}}', escape(title) + ' — ' if title else '')
             .replace('{{description}}', escape(description))
-            .replace('{{home}}', '' if path == 'index.html' else prefix + 'index.html')
             .replace('{{root}}', prefix)
             .replace('{{content}}', content))
     (OUT / path).write_text(html + '\n', encoding='utf-8')
@@ -85,18 +99,26 @@ def home():
 
 def notes():
     entries = []
-    for file in sorted((ROOT / 'notes').glob('*.html'), reverse=True):
+    footer = ('<nav class="note-footer" aria-label="Article navigation">'
+              '<a href="../notes.html">← All notes</a><a href="#top">Back to top ↑</a></nav>')
+    for file in (ROOT / 'notes').glob('*.html'):
         source = read(file)
         article = ET.fromstring('<article>' + source + '</article>')
-        title = ''.join(article.find('h2').itertext()).strip()
+        title = ''.join(article.find('h1').itertext()).strip()
         intro = ' '.join(''.join(article.find('p').itertext()).split())
+        date = article.find('time')
+        stamp = date.attrib['datetime'] if date is not None else ''
+        when = serialize([date]) if date is not None else ''
         path = 'notes/' + file.name
-        entries.append(f'<article><h3><a href="{escape(path)}">{escape(title)}</a></h3>'
-                       f'<p>{escape(intro)}</p></article>')
-        render(path, title, intro, '<article class="note"><a href="../notes.html">← All notes</a>'
-               + source + '</article>', 'notes.html')
+        entry = f'<li>{when}<a href="{escape(path)}">{escape(title)}</a></li>'
+        entries.append((stamp, file.name, entry))
+        render(path, title, intro, f'<article class="note">{source}</article>' + footer,
+               'notes.html')
+    listing = '\n'.join(entry for _, _, entry in sorted(entries, reverse=True))
     render('notes.html', 'Notes', 'Short notes on research by Subham Saha.',
-           section('notes', 'Notes', '\n'.join(entries)), 'notes.html')
+           '<section id="notes"><h1>Notes</h1>'
+           '<p>A few thoughts on things I find interesting.</p>'
+           f'<ul class="note-list">{listing}</ul></section>', 'notes.html')
 
 
 def build():
@@ -114,7 +136,8 @@ def build():
     render('index.html', '', 'Subham Saha, PhD candidate at MIT LIDS and AeroAstro. '
            'Research in nonlinear control, monitoring, and communication systems.', home())
     render('photos.html', 'Photos', 'Photographs by Subham Saha.',
-           section('photos', 'Photos', read(CONTENT / 'photos.html')), 'photos.html')
+           '<section id="photos"><h1>Photos</h1>' + read(CONTENT / 'photos.html')
+           + '</section>', 'photos.html')
     notes()
     print('Built site/')
 
