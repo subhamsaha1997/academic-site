@@ -1,0 +1,24 @@
+name: Check site
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Hugo
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/gohugoio/hugo/releases/download/v0.152.2/hugo_0.152.2_linux-amd64.tar.gz -o hugo.tar.gz
+          echo '52b6eda6c00f4449d96f0cbfd7300e834c26179c4fe68e0510ef566db52dba04  hugo.tar.gz' | sha256sum -c -
+          tar xzf hugo.tar.gz hugo
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: make check
