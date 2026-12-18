@@ -67,7 +67,7 @@ blocks, so review contributions before publishing them.
 ## Edit the site
 
 - Edit the biography in `content/_index.md`, the profile in
-  `layouts/_partials/sidebar.html` and the other homepage text in
+  `layouts/_partials/profile.html` and the other homepage text in
   `layouts/_partials/research.html` and `layouts/_partials/thesis.html`.
 - Add dated items in `data/news.yaml`. The four newest appear first.
   Set `selected: true` for featured entries in `data/publications.yaml`

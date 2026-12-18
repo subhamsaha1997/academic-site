@@ -6,7 +6,6 @@
       </span>
       <div class="publication-authors">{{ .authors | markdownify }}</div>
       <div class="publication-venue"><em>{{ .venue }}</em>, {{ .details }}</div>
-      {{ with .contribution }}<p class="contribution">{{ . }}</p>{{ end }}
       {{ with .note }}<a href="{{ . }}">[Note]</a>{{ end }}
       {{ with .pdf }}<a href="{{ . }}">[PDF]</a>{{ end }}
       {{ with .bibtex }}<a href="{{ . }}" download>[BibTeX]</a>{{ end }}

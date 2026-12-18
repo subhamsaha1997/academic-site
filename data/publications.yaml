@@ -18,8 +18,6 @@
   authors: '**Subham Saha**, Seungnyun Kim, Andrea Conti, and Moe Z. Win'
   venue: IEEE International Conference on Communications (ICC)
   details: 2026, pp. 1–6.
-  contribution: We predict how a radio channel changes as a receiver moves by updating previously computed
-    reflection paths.
   note: notes/reflection-point.html
   bibtex: files/bib/digital-radio-twin.bib
 - selected: false
@@ -43,8 +41,6 @@
   authors: '**Subham Saha**, Harkirat Singh Makkar, Vineeth Bala Sukumaran, and Chandra R. Murthy'
   venue: IEEE Communications Letters
   details: vol. 26, no. 11, 2022, pp. 2576–2580.
-  contribution: We use the time a monitor has been wrong, weighted by changes in the signal’s slope, to bound
-    its mean absolute estimation error.
   pdf: https://ece.iisc.ac.in/~cmurthy/Papers/Saha_ComLet_Aug2022.pdf
   bibtex: files/bib/incorrect-information.bib
 - selected: true
@@ -53,8 +49,6 @@
   authors: '**Subham Saha**, Vineeth Bala Sukumaran, and Chandra R. Murthy'
   venue: IEEE Journal on Selected Areas in Communications
   details: vol. 39, no. 5, 2021, pp. 1441–1455.
-  contribution: We show how the frame length and packet repetitions affect the freshness of updates, and how
-    decoding packets early can reduce their age.
   pdf: https://ece.iisc.ac.in/~cmurthy/Papers/Saha_AAoI_IRSA.pdf
   bibtex: files/bib/irsa.bib
 - selected: false
