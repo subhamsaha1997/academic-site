@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} — {{ end }}{{ site.Title }}</title>
+  <meta name="description" content="{{ .Description | default (.Summary | plainify) }}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="top" class="{{ if .IsHome }}page{{ else }}standalone{{ end }}">
+    {{ if .IsHome }}{{ partial "sidebar.html" . }}{{ else }}{{ partial "header.html" . }}{{ end }}
+    <main id="main" tabindex="-1">
+      {{ if .IsHome }}{{ partial "toggle.html" . }}{{ end }}
+      {{ block "main" . }}{{ end }}
+    </main>
+  </div>
+</body>
+</html>

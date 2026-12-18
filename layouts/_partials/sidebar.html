@@ -1,8 +1,8 @@
 <aside class="sidebar">
-  <a class="portrait" href="index.html" aria-label="Subham Saha, home">
-    <img class="profile-photo" src="images/profile.webp" alt="Subham Saha">
+  <a class="portrait" href="index.html" aria-label="{{ site.Title }}, home">
+    <img class="profile-photo" src="images/profile.webp" alt="{{ site.Title }}">
   </a>
-  <h1><a href="index.html">Subham Saha</a></h1>
+  <h1><a href="index.html">{{ site.Title }}</a></h1>
   <p class="role">PhD candidate</p>
   <p class="affiliation">LIDS, AeroAstro, MIT</p>
   <nav class="side-nav" aria-label="On this page">
@@ -12,9 +12,7 @@
     <a href="#publications">Publications</a>
     <a href="#quotes">My Advisors Once Said</a>
   </nav>
-  <nav class="site-nav" aria-label="Site">
-    {{pages}}
-  </nav>
+  {{ partial "nav.html" . }}
   <div class="sidebar-rule"></div>
   <div class="contact">subhams at mit dot edu</div>
   <div class="social-links">
@@ -23,6 +21,6 @@
     <a href="https://github.com/subhamsaha1997">GitHub</a>
     <span aria-hidden="true">·</span>
     <a href="https://www.linkedin.com/in/subham-saha-iist2016/">LinkedIn</a>
-    {{cv}}
+    {{ if fileExists "static/files/cv.pdf" }}<a href="files/cv.pdf">CV [PDF]</a>{{ end }}
   </div>
 </aside>

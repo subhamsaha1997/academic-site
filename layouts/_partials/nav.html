@@ -1,0 +1,8 @@
+<nav class="site-nav" aria-label="Site">
+  {{ if not .IsHome }}<a href="/index.html">Home</a>{{ end }}
+  {{ range slice "/notes" "/photos" }}
+    {{ with site.GetPage . }}
+      <a href="{{ .RelPermalink }}"{{ if or (eq .RelPermalink $.RelPermalink) (.IsAncestor $) }} aria-current="page"{{ end }}>{{ .Title }}</a>
+    {{ end }}
+  {{ end }}
+</nav>

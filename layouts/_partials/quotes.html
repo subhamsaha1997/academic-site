@@ -1,0 +1,5 @@
+<div class="quotes">
+  {{ range . }}
+    <blockquote class="advisor-quote{{ if .selected }} selected{{ end }}"><p>{{ .text }}</p></blockquote>
+  {{ end }}
+</div>

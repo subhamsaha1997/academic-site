@@ -1,0 +1,50 @@
+<figure class="roof-plot" id="satellite-roofline">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-labelledby="roof-title roof-desc">
+    <title id="roof-title">The roofline for delivery from low Earth orbit</title>
+    <desc id="roof-desc">At 18 relay packets per second, the ceiling rises by 24 users per unit of reuse and levels off at 36 users at a reuse of 1.5. Unicast serves 24 users, multicast 36 and XOR 36.</desc>
+    <g fill="currentColor" font-size="16">
+      <text x="40" y="18">Active users</text>
+      <g text-anchor="end">
+        <text x="30" y="209">0</text><text x="30" y="177">12</text>
+        <text x="30" y="145">24</text><text x="30" y="113">36</text>
+        <text x="30" y="81">48</text><text x="30" y="49">60</text>
+      </g>
+      <g text-anchor="middle">
+        <text x="40" y="226">0</text><text x="108" y="226">1</text>
+        <text x="176" y="226">2</text><text x="244" y="226">3</text>
+        <text x="312" y="226">4</text><text x="380" y="226">5</text>
+        <text x="448" y="226">6</text>
+        <text x="244" y="258">Requests per LEO transmission</text>
+      </g>
+    </g>
+    <g fill="none">
+      <path class="roof-grid" d="M40 44H452 M40 76H452 M40 108H452 M40 140H452 M40 172H452"/>
+      <path stroke="currentColor" d="M40 36V204H454"/>
+      <path class="roof-guide" stroke-dasharray="5 5" d="M40 204L210 44"/>
+      <path class="roof-knee" id="roof-drop" stroke-dasharray="3 4" d="M142 108V204"/>
+      <path id="roof-line" d="M40 204L142 108H448" stroke-width="3"/>
+    </g>
+    <g id="roof-points">
+      <circle cx="108" cy="140" r="5"/><circle cx="176" cy="108" r="5"/><circle cx="448" cy="108" r="5"/>
+    </g>
+    <circle class="roof-knee" id="roof-bend" cx="142" cy="108" r="8" stroke-width="2" fill="none"/>
+    <g fill="currentColor" font-size="15">
+      <text id="roof-unicast" x="122" y="122" text-anchor="end">Unicast</text>
+      <text id="roof-multicast" x="187" y="130">Multicast</text>
+      <text id="roof-xor" x="448" y="94" text-anchor="end">XOR</text>
+      <text id="roof-limit" x="311" y="94" text-anchor="middle">MEO · 36</text>
+    </g>
+  </svg>
+  <div class="roof-control" hidden="hidden">
+    <label for="meo-rate">MEO relay rate</label>
+    <output id="rate-label" for="meo-rate">18 packets/s</output>
+    <input id="meo-rate" aria-describedby="roof-hint" type="range" min="6" max="36" step="6" value="18" />
+    <div class="roof-ticks" aria-hidden="true"><span>6</span><span>12</span><span>18</span><span>24</span><span>30</span><span>36</span></div>
+  </div>
+  <div id="roof-results" aria-live="polite" aria-atomic="true">
+    <strong id="roof-gain">Unicast 24 · Multicast 36 · XOR 36</strong>
+    <span id="roof-reason">The curve flattens at 1.5 requests per transmission. Multicast and XOR are both on the flat part.</span>
+  </div>
+  <figcaption id="roof-hint">The solid line is the network ceiling. The dashed diagonal shows what the two low Earth orbit (LEO) satellites could serve on their own. The ring marks the bend.</figcaption>
+</figure>
+<script src="../files/satellite-roofline.js" defer="defer"></script>

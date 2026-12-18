@@ -307,6 +307,7 @@ figcaption { color: var(--muted); margin-top: 8px; font-size: .85rem; }
 }
 
 /* Satellite roofline note */
+.equation { overflow-x: auto; margin-bottom: 20px; }
 .roof-eq {
   text-align: center;
   color: var(--heading);

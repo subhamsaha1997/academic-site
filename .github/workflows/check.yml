@@ -22,3 +22,14 @@ jobs:
           tar xzf hugo.tar.gz hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: make check
+      - name: Check a new Markdown draft
+        run: |
+          hugo new content notes/test-draft.md
+          echo 'Inline $x^2$ and display math follow.' >> content/notes/test-draft.md
+          printf '\n$$\nx^2\n$$\n' >> content/notes/test-draft.md
+          hugo --buildDrafts --destination "$RUNNER_TEMP/preview"
+          grep -q '<math' "$RUNNER_TEMP/preview/notes/test-draft.html"
+          grep -q 'test-draft.html' "$RUNNER_TEMP/preview/notes.html"
+          make check
+          test ! -e site/notes/test-draft.html
+          ! grep -q 'test-draft.html' site/notes.html

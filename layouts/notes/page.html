@@ -1,0 +1,11 @@
+{{ define "main" }}
+<article class="note">
+  <h1>{{ .Title }}</h1>
+  {{ partial "date.html" . }}
+  {{ .Content }}
+</article>
+<nav class="note-footer" aria-label="Article navigation">
+  <a href="{{ .CurrentSection.RelPermalink }}">← All notes</a>
+  <a href="#top">Back to top ↑</a>
+</nav>
+{{ end }}

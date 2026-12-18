@@ -2,7 +2,7 @@ REMOTE_USER = subhams
 REMOTE_HOST = athena.dialup.mit.edu
 REMOTE_DIR = ~/www
 
-.PHONY: all build check clean serve
+.PHONY: all build check clean preview serve
 
 all: build
 
@@ -12,7 +12,10 @@ build:
 check: build
 	python3 check.py
 
-serve:
+preview:
+	hugo server --buildDrafts
+
+serve: check
 	rsync -avz --delete site/ $(REMOTE_USER)@$(REMOTE_HOST):$(REMOTE_DIR)/
 
 clean:
