@@ -33,7 +33,7 @@ class Page(HTMLParser):
 
 
 root = Path(__file__).resolve().parent / 'site'
-pages = {path: Page(path) for path in root.rglob('*.html')}
+pages = {path: Page(path) for path in root.rglob('*.html') if path.is_file()}
 for name in ('index.html', 'notes.html', 'photos.html',
              'notes/reflection-point.html', 'notes/satellite-roofline.html'):
     if root / name not in pages:

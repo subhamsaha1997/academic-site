@@ -6,9 +6,6 @@ publishDir = "site"
 relativeURLs = true
 disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT", "404"]
 
-[permalinks.page]
-  notes = "/notes/:slugorcontentbasename.html"
-
 [markup.goldmark.renderer]
   # The author's notes include HTML tables, subscripts and disclosure widgets.
   unsafe = true
