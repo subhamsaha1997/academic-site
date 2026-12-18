@@ -1,53 +1,83 @@
 # Subham Saha’s academic site
 
-Run `make check` to build the site and validate local files and links.
-Alternatively, run `./build.sh` and then `python3 check.py`. The only build
-dependency beyond Bash is Python 3.8 or newer, using its standard library.
+The site uses [Hugo](https://gohugo.io/installation/) with local templates,
+fonts, CSS and JavaScript. Install the standard Hugo binary (the build check
+uses [v0.152.2](https://github.com/gohugoio/hugo/releases/tag/v0.152.2)).
+The Make targets also use Bash and Python 3 for validation.
 
-Preview with `python3 -m http.server 8000 --directory site` and open
-<http://localhost:8000/>. Edit the sources and rebuild to see changes.
-Every build replaces `site/`. The existing `make serve` command deploys
-via rsync to MIT and deletes remote files absent from the build. Use the
-Python command above for a local preview.
+## Write a note
 
-## Editing the site
+Run these commands from the repository root.
 
-- `index.html` is the shared page template. Edit the homepage profile and
-  section links in `content/sidebar.html`. Notes, individual articles and
-  Photos use `content/header.html`. Both menus get their page links from
-  `render()` in `build.py`.
-- `content/about.html`, `content/research.html`, `content/thesis.html` and
-  `content/photos.html` are regular HTML fragments.
-- Add news items in `content/news.html` with a `data-date="YYYY-MM-DD"`.
-  The four latest appear first. Older items get a disclosure only as needed.
-- Mark featured papers and quotes with the `selected` class in
-  `content/publications.html` and `content/quotes.html`. Keep BibTeX files
-  under `files/bib/`. Put a public CV in `files/cv.pdf` to show its link.
-- All files in `files/` and `images/photos/` are published. The gallery
-  uses WebP previews linked to the original images. The homepage loads
-  `images/profile.webp`. Regenerate previews after replacing originals.
-- `style.css` contains the palette, type and layout. `theme.js` handles the
-  theme preference and section highlighting. The content works without JS.
-
-## Adding a note
-
-Add a file such as `notes/2027-01-sampling.html`. Each file produces a
-standalone page and an index entry. Start with an `h1` title, an optional
-publication month and a short opening paragraph for the page description.
-The index lists dated notes newest first, followed by undated notes.
-Ties use reverse filename order. Use `h2` for sections.
-
-```html
-<h1>When should a sensor sample?</h1>
-<time datetime="2027-01">Jan 2027</time>
-<p>What changes when the last packet is still in flight?</p>
-<h2>A small example</h2>
-<p>...</p>
+```sh
+hugo new content notes/sampling.md
+make preview
 ```
 
-Use relative paths like `../files/paper.pdf` inside notes. The builder reads
-notes, news, quotes and publications as XML fragments. Close tags, use
-`<br />` for line breaks and write literal ampersands as `&amp;`.
+Open the local address Hugo prints and select Notes. Edit
+`content/notes/sampling.md` and save to refresh the preview. Keep the date
+that Hugo generated or change it to the publication date. For example,
+
+```markdown
+---
+title: "When should a sensor sample?"
+date: 2026-12-18
+draft: true
+---
+
+What changes when the last packet is still in flight?
+
+## A small example
+
+For a fixed sampling interval $T$, the rate is
+
+$$
+r = \frac{1}{T}.
+$$
+```
+
+Change `draft` to `false` to publish on the next build. Future-dated notes
+appear once the site is rebuilt after their date. The index sorts by date,
+newest first. The filename determines the public URL, e.g.
+`notes/sampling.html`. Keep the filename stable when editing a title.
+
+The template supplies the title, date, navigation and footer. An optional
+`description` overrides the automatic page summary. Math renders to MathML
+during the build. Use `$...$` or `\(...\)` inline and `$$` on separate
+lines for display equations. Link to downloads with `[PDF](../files/paper.pdf)`.
+
+For interactive figures, see `{{< roofline >}}` in the satellite note.
+Its markup lives in `layouts/_shortcodes/roofline.html` and its behavior in
+`static/files/satellite-roofline.js`. The initial plot works without
+JavaScript. Markdown allows raw HTML for the author's tables and details
+blocks, so review contributions before publishing them.
+
+## Build and deploy
+
+- `make preview` starts a local Hugo server including drafts.
+- `make check` rebuilds `site/` without drafts and checks the public URLs,
+  links, navigation, anchors, math and assets. Use `make` or `./build.sh`
+  for a production build alone.
+- To inspect the exact output, run `python3 -m http.server 8000 --directory site`
+  and open <http://localhost:8000/>.
+- **`make serve` deploys to MIT.** It runs `make check` first, then syncs
+  `site/` to `subhams@athena.dialup.mit.edu:~/www/` with `rsync --delete`.
+  This removes remote files absent from the production build.
+
+## Edit the site
+
+- Edit the biography in `content/_index.md`, the profile in
+  `layouts/_partials/sidebar.html` and the other homepage text in
+  `layouts/_partials/research.html` and `layouts/_partials/thesis.html`.
+- Add dated items in `data/news.yaml`. The four newest appear first.
+  Set `selected: true` for featured entries in `data/publications.yaml`
+  and `data/quotes.yaml`. Put citations in `static/files/bib/`.
+- Edit the notes introduction in `content/notes/_index.md`. Add photo
+  filenames, captions and alt text in `content/photos.md`. Store the original
+  and a matching WebP preview in `static/images/photos/`.
+- Everything in `static/` is public. A file at `static/files/cv.pdf`
+  enables the CV link. Edit `static/style.css` and `static/theme.js` for
+  appearance and theme behavior. Both menus use `layouts/_partials/nav.html`.
 
 ## Updating web assets
 
@@ -55,16 +85,16 @@ The optimized assets are committed. These optional commands require
 ImageMagick and FontTools with Brotli support.
 
 ```sh
-magick images/profile.jpg -auto-orient -thumbnail '800x800>' -strip -quality 84 images/profile.webp
-for photo in images/photos/*.png images/photos/*.jpeg; do
+magick images/profile.jpg -auto-orient -thumbnail '800x800>' -strip -quality 84 static/images/profile.webp
+for photo in static/images/photos/*.png static/images/photos/*.jpeg; do
   magick "$photo" -auto-orient -thumbnail '1000x1000>' -strip -quality 82 "${photo%.*}.webp"
 done
 for weight in Regular Bold Italic; do
   pyftsubset "fonts/BlexMonoNerdFontMono-$weight.ttf" --flavor=woff2 \
     --unicodes='U+0000-024F,U+0300-036F,U+0370-03FF,U+1E00-1EFF,U+2000-206F,U+20AC,U+2100-22FF,U+2600,U+263E' \
-    --name-IDs='*' --output-file="fonts/BlexMono-$weight.woff2"
+    --name-IDs='*' --output-file="static/fonts/BlexMono-$weight.woff2"
 done
 ```
 
 Web font subsets are distributed under the SIL Open Font License in
-`fonts/OFL.txt`.
+`static/fonts/OFL.txt`.

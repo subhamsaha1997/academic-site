@@ -10,6 +10,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      problem: ${{ steps.diagnosis.outputs.problem }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +23,12 @@ jobs:
           echo '52b6eda6c00f4449d96f0cbfd7300e834c26179c4fe68e0510ef566db52dba04  hugo.tar.gz' | sha256sum -c -
           tar xzf hugo.tar.gz hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - run: make check
+      - name: Build production site
+        shell: bash
+        run: make build 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Validate published pages
+        shell: bash
+        run: python3 check.py 2>&1 | tee "$RUNNER_TEMP/build.log"
       - name: Check a new Markdown draft
         run: |
           hugo new content notes/test-draft.md
@@ -33,3 +40,18 @@ jobs:
           make check
           test ! -e site/notes/test-draft.html
           ! grep -q 'test-draft.html' site/notes.html
+
+      - name: Summarize the first build error
+        id: diagnosis
+        if: failure()
+        run: |
+          problem=$(grep -iE 'error:|failed to|panic:' "$RUNNER_TEMP/build.log" | head -1 | cut -c 1-240)
+          echo "problem=$problem" >> "$GITHUB_OUTPUT"
+
+  diagnosis:
+    needs: build
+    if: failure() && needs.build.outputs.problem != ''
+    name: ${{ needs.build.outputs.problem }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'See the build job for details.'
