@@ -37,7 +37,8 @@ pages = {path: Page(path) for path in root.rglob('*.html')}
 for name in ('index.html', 'notes.html', 'photos.html',
              'notes/reflection-point.html', 'notes/satellite-roofline.html'):
     if root / name not in pages:
-        raise ValueError(f'Missing public URL {name}')
+        outputs = ', '.join(str(p.relative_to(root)) for p in pages)
+        raise ValueError(f'Missing public URL {name}. Generated {outputs}')
 roof = pages[root / 'notes/satellite-roofline.html']
 if not {'meo-rate', 'roof-line', 'roof-gain'} <= roof.ids or 'math' not in roof.tags:
     raise ValueError('Missing interactive roofline or rendered math')

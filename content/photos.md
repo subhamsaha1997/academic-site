@@ -1,5 +1,6 @@
 ---
 title: Photos
+url: /photos.html
 layout: photos
 description: Photographs by Subham Saha.
 photos:

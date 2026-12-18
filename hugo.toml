@@ -3,9 +3,11 @@ baseURL = "/"
 languageCode = "en"
 publishDir = "site"
 # Keep the original .html links portable under any MIT hosting directory.
-uglyURLs = true
 relativeURLs = true
 disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT", "404"]
+
+[permalinks.page]
+  notes = "/notes/:slugorcontentbasename.html"
 
 [markup.goldmark.renderer]
   # The author's notes include HTML tables, subscripts and disclosure widgets.
