@@ -1,4 +1,5 @@
 """Validate local links, section IDs and asset paths in the built site."""
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -38,6 +39,20 @@ class Page(HTMLParser):
 
 
 root = Path(__file__).resolve().parent / 'site'
+
+
+def versioned_asset(name):
+    source = root / name
+    digest = sha256(source.read_bytes()).hexdigest()
+    asset = source.with_name(f'{source.stem}.{digest}{source.suffix}')
+    if not asset.is_file() or asset.read_bytes() != source.read_bytes():
+        raise ValueError(f'Missing or stale asset {asset.name}')
+    return asset
+
+
+stylesheet = versioned_asset('style.css')
+theme = versioned_asset('theme.js')
+plot = versioned_asset('files/satellite-roofline.js')
 home = root / 'index.html'
 notes = root / 'notes.html'
 photos = root / 'photos.html'
@@ -77,15 +92,17 @@ for path, page in pages.items():
         continue
     if not {home, notes, photos} <= targets:
         raise ValueError(f'Incomplete navigation on {path.name}')
-    if not {root / 'style.css', root / 'theme.js'} <= targets:
+    if not {stylesheet, theme} <= targets:
         raise ValueError(f'Missing shared theme assets on {path.name}')
+    if page is roof and plot not in targets:
+        raise ValueError('Missing versioned roofline script')
     current = [(path.parent / href).resolve() for href in page.current]
     expected = notes if path.parent == root / 'notes' else path
     if current != [expected]:
         raise ValueError(f'Wrong active navigation link on {path.name}')
     if path == notes and not set((root / 'notes').glob('*.html')) <= targets:
         raise ValueError('A published note is missing from the notes index')
-for font in re.findall(r'url\("([^"]+)"\)', (root / 'style.css').read_text(encoding='utf-8')):
-    if not (root / font).is_file():
+for font in re.findall(r'url\("([^"]+)"\)', stylesheet.read_text(encoding='utf-8')):
+    if not (stylesheet.parent / font).is_file():
         raise ValueError(f'Missing asset {font}')
 print('Public URLs, navigation, local links, anchors, math and assets passed.')
