@@ -8,6 +8,10 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="{{ partial "asset-url.html" "theme.js" }}"></script>
   <link rel="stylesheet" href="{{ partial "asset-url.html" "style.css" }}">
+  {{ if .HasShortcode "trsm" }}
+    <link rel="stylesheet" href="{{ partial "asset-url.html" "files/trsm.css" }}">
+    <script src="{{ partial "asset-url.html" "files/trsm.js" }}" defer></script>
+  {{ end }}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
