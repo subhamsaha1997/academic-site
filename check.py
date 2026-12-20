@@ -1,5 +1,6 @@
 """Validate local links, section IDs and asset paths in the built site."""
 from hashlib import sha256
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -80,6 +81,14 @@ if not figures <= trsm.ids or 'math' not in trsm.tags:
     raise ValueError('Missing CUDA figures or equations')
 trsm_assets = {versioned_asset('files/trsm.css'), versioned_asset('files/trsm.js')}
 
+sources = {root / 'files/trsm' / name for name in
+           ('gtrsm.cu', 'gtrsm-warp.cu', 'graph.cuh', 'benchmark.cuh', 'Makefile')}
+listings = {unescape(code) for code in re.findall(
+    r'<pre[^>]*><code>(.*?)</code></pre>', trsm.path.read_text(encoding='utf-8'), re.S)}
+for source in sources:
+    if source.read_text(encoding='utf-8') not in listings:
+        raise ValueError(f'Missing or stale source listing for {source.name}')
+
 for path, page in pages.items():
     is_page = path in (home, notes, photos) or path.parent == root / 'notes'
     if is_page and (page.headings != 1 or 'theme-toggle' not in page.ids):
@@ -105,6 +114,8 @@ for path, page in pages.items():
         raise ValueError('Missing versioned roofline script')
     if page is trsm and not trsm_assets <= targets:
         raise ValueError('Missing versioned CUDA figure assets')
+    if page is trsm and not sources <= targets:
+        raise ValueError('Missing CUDA source download')
     current = [(path.parent / href).resolve() for href in page.current]
     expected = notes if path.parent == root / 'notes' else path
     if current != [expected]:

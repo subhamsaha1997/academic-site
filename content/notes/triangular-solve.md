@@ -32,9 +32,9 @@ should probably have done before writing either kernel.
   </tbody>
 </table>
 
-These are counts from the code. I don't have timings I trust yet.
-In particular, both versions have the same bug in the CUDA Graph.
-I'll get to that before comparing anything with cuBLAS.
+These are counts from the code. Both of my first attempts had the
+same race in the CUDA Graph. I'll show how it happens below. The
+[full source and build instructions](#source-code) include the fix.
 
 ## What can I parallelize?
 
@@ -109,8 +109,7 @@ threads 32 through 1,023.
   <code>j * (j + 1) / 2 + i</code>. Even the load leaves 496 threads
   without an entry of A to copy. The obvious control experiment is
   to launch just 32 threads and let each load several entries.
-  Both loading loops in the first implementation already stride
-  by <code>blockDim.x</code>.</p>
+  The loop that loads A already strides by <code>blockDim.x</code>.</p>
 </details>
 
 A warp has 32 threads. If I can fit the entire solve into a warp,
@@ -126,25 +125,30 @@ keep it there until it's done.
 int warp = threadIdx.x / 32;
 int col  = blockIdx.x * 32 + warp;
 
-float v = B_sh[warp * 32 + lane];
-#pragma unroll
+float v = x[warp][lane];
 for (int i = 0; i &lt; 32; ++i) {
     if (lane == i)
-        v /= A_sh[i * 32 + i];
+        v /= A[i][i];
 
     float xi = __shfl_sync(0xffffffff, v, i);
     if (lane &gt; i)
-        v -= A_sh[lane * 32 + i] * xi;
+        v -= A[lane][i] * xi;
 }
 X[col * N + lane] = v;</code></pre>
 
-I've folded the final store into the snippet. My kernel stages the
+I'm showing a full tile here, with the final store folded into the snippet. My kernel stages the
 result through shared memory. It uses one block barrier after the
 loads and another before copying the answers out.
 
 What's in lane 7's register? For the first seven iterations it holds
 whatever is left of $b_7$. On iteration 7, lane 7 divides by
 $A_{77}$. From then on, the very same register holds $x_7$.
+
+One detail matters for smaller inputs. Suppose I have 33 columns.
+In the last block, only the first warp has a column to solve. I still
+need the other warps to help load $A$. In `warpSolve` I guard the
+loads and stores of the right-hand sides and let every lane reach
+both barriers and the shuffle.
 
 The [shuffle](https://docs.nvidia.com/cuda/archive/12.6.0/cuda-c-programming-guide/index.html#warp-shuffle-functions)
 is how the other lanes get a copy. All 32 lanes execute it, each
@@ -213,21 +217,20 @@ So for every product in the substitution loop, there are **32
 in the update kernel**.
 That's where 97% of the products are. The fraction of time
 could be quite different, since the divisions have to happen in
-sequence. Still, I'd better take a look at `blockSubtract_warp`.
+sequence. Still, I'd better take a look at `warpSubtract`.
 
 ## The update kernel · Reading a column of shared memory
 
 Here's the inner loop. One warp works on one right-hand side,
 and one lane computes one dot product.
 
-<pre class="trsm-code"><code>float delta = 0.0f;
-#pragma unroll
-for (int i = 0; i &lt; 32; ++i)
-    delta += A_sh[lane * 32 + i] * x_sh[i];
+<pre class="trsm-code"><code>float dot = 0.0f;
+for (int i = 0; i &lt; t.cols; ++i)
+    dot += A[lane][i] * x[warp][i];
 
-b[lane] -= delta;</code></pre>
+t.B[idx] -= dot;</code></pre>
 
-Take the iteration where `i = 3`. Every lane wants `x_sh[3]`.
+Take the iteration where `i = 3`. Every lane wants `x[warp][3]`.
 They all read the same float, which shared memory can broadcast.
 For $A$, the first four lanes want floats 3, 35, 67 and 99.
 Those are four different addresses. Where do they land?
@@ -251,32 +254,24 @@ $$
 
 ### The next change I'd test
 
-The extra column costs 32 floats, or 128 bytes per block. In my
-code the two tiles share one allocation, so if I pad the rows of $A$
-without moving the start of $X$, the last row of $A$ will overlap
-the first row of $X$.
+The extra column costs 32 floats, or 128 bytes per block. In the
+downloadable version, I use a separate shared array for each tile.
+That makes the experiment a one-line change in `warpSubtract`.
 
-<pre class="trsm-code"><code>constexpr int pitch = 33;
-float *A_sh = shmem;
-float *X_sh = shmem + 32 * pitch;
+<pre class="trsm-code"><code>__shared__ float A[width][width + 1];</code></pre>
 
-<span class="trsm-comment">// Load A. Its global leading dimension stays N.</span>
-A_sh[row * pitch + col] = A[row * N + col];
-
-<span class="trsm-comment">// After the loads and the block barrier</span>
-delta += A_sh[lane * pitch + i] * x_sh[i];</code></pre>
-
-I'd also change the update node's `sharedMemBytes` from 8,192
-to 8,320. That's a proposed experiment. The two implementations
-I started with both use a stride of 32 in their off-diagonal tiles.
+I'd leave the global leading dimension and the loop bounds alone.
+Only the distance between successive rows of $A$ in shared memory
+changes. I've kept the original 32-float stride in both versions so
+I can measure the effect of padding separately.
 
 ## Before timing anything, can I get the right answer?
 
-Go back to the last line of the update kernel, `b[lane] -= delta`.
+Go back to the last line of the update kernel, `t.B[idx] -= dot`.
 Within a launch every thread writes to a different location. What
 about two launches?
 
-My graph makes $U_{ij}$ wait for $S_j$, and $S_i$ wait for all
+My first graph made $U_{ij}$ wait for $S_j$, and $S_i$ wait for all
 the updates to row $i$. I thought that covered the dependencies.
 Try it on the three equations from the beginning. The last row
 starts at 15. $U_{20}$ subtracts 4 and $U_{21}$ subtracts 3.
@@ -289,14 +284,20 @@ and the solve sees 12. It waited for both kernels, just as I asked
 it to. Unfortunately, the answer is now $12/2=6$.
 
 Click **Add the edge**. The second kernel reads 11, writes 8
-and I get $x_2=4$. The edge I need in both graph builders goes
-immediately after I create each update node.
+and I get $x_2=4$. I now keep a handle to the most recent
+writer to each block row. Here is how
+I collect the dependencies for a node in `graph.cuh`.
 
-<pre class="trsm-code"><code>if (col &gt; 0) {
-    auto&amp; u = subtract_nodes[row - 1];
-    CUDA_CHECK(cudaGraphAddDependencies(
-        graph, &amp;u[col - 1], &amp;u[col], 1));
-}</code></pre>
+<pre class="trsm-code"><code>cudaGraphNode_t deps[2];
+int num_deps = 0;
+if (solution)         deps[num_deps++] = solution;
+if (last_update[row]) deps[num_deps++] = last_update[row];</code></pre>
+
+An update waits for the solve that produced its input and for
+the previous update to its destination, if there is one. I pass
+both dependencies to `cudaGraphAddKernelNode` and save the new
+node in `last_update[row]`. When I get to the diagonal solve,
+I only have to wait for that last writer.
 
 This chains writes to the same block row. I can still overlap
 $U_{20}$ with $S_1$, which was the reason I wanted a graph in the
@@ -321,16 +322,15 @@ is worth a second look here.
 ## What I'd benchmark first
 
 I'd start with a much less interesting change than the shuffle.
-In Kernel 1 I'd change the solve block size from 1,024 to 32
-threads and leave the update kernel alone. How much of the gain
+In Kernel 1 I'd give the solve nodes 32 threads and leave
+the update nodes at 1,024. How much of the gain
 I hope to get from Kernel 2 could I have got by deleting a multiply
 in the launch configuration?
 
-Then I'd time the warp version with and without padding in the
-update kernel. For each version I'd use the corrected graph, check
-the residual against the original $B$, and time the diagonal solve,
-the update and the complete graph separately. For the end-to-end
-comparison I'd run `cublasStrsm` on the same inputs.
+The programs below already compare the complete graph with
+`cublasStrsm`. Next I'd time the diagonal solve and the update
+separately and repeat the experiment with padding in the update
+kernel.
 
 <details class="trsm-aside">
   <summary>Why does the cuBLAS call say UPPER?</summary>
@@ -345,6 +345,36 @@ One last detail that's easy to miss. My graph modifies $B$ in
 place. If I instantiate it once and replay it a hundred times,
 I need to restore $B$ **before every replay**, including warm-ups.
 Otherwise I'm solving a hundred different problems.
+
+## Source code
+
+Open any file to read it here, or download all five into the same
+directory. The two kernels share the [graph builder and benchmark](https://github.com/subhamsaha1997/academic-site/tree/main/static/files/trsm).
+The listings below come from the same files the compiler reads.
+
+{{< trsm-source >}}
+
+With a CUDA-capable GPU, the CUDA Toolkit (12 or newer), cuBLAS
+and Make installed, run
+
+<pre class="trsm-code"><code>make check
+./gtrsm
+./gtrsm-warp</code></pre>
+
+`make check` runs each solver on 40 combinations of matrix sizes
+and right-hand sides, including 65 rows and 33 columns. That's a
+useful case to try first. Two updates write to the last block row,
+which has only one row in it, and the last group of right-hand
+sides has just one column.
+
+Without arguments each program solves the 1,024 × 1,024 example.
+It forms $B$ from a known $X$ using double-precision accumulation,
+warms up once and reports the median of 11 GPU event timings for
+each solver. Graph setup, input resets and host transfers are outside
+the timed interval. I check the last result against $X$ and divide
+the largest absolute entry of $AX-B$ by the largest absolute entry
+of $B$. The examples fail if either error exceeds 0.0001 or an
+answer is nonfinite.
 
 <aside class="trsm-aside">I borrowed the worklog format from
 <a href="https://siboehm.com/articles/22/CUDA-MMM">Simon Boehm's CUDA matrix multiplication post</a>.

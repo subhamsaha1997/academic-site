@@ -144,3 +144,18 @@
 }
 
 .trsm-comment { color: var(--muted); font-style: italic; }
+
+.trsm-source {
+  border-top: 1px solid var(--rule);
+  padding: .55em 0;
+}
+.trsm-source > a { float: right; font-size: .9rem; }
+.trsm-source summary { cursor: pointer; color: var(--link); }
+.trsm-source pre {
+  clear: both;
+  font-size: .81rem;
+  max-height: 65vh;
+  overflow: auto;
+  white-space: pre;
+}
+.trsm-source pre:focus-visible { outline: 2px solid var(--link); }
