@@ -1,0 +1,11 @@
+{{ $files := slice "gtrsm.cu" "gtrsm-warp.cu" "graph.cuh" "benchmark.cuh" "Makefile" }}
+{{ range $name := $files }}
+  {{ $src := readFile (printf "static/files/trsm/%s" $name) }}
+  <div class="trsm-source">
+    <a href="../files/trsm/{{ $name }}" download aria-label="Download {{ $name }}">Download</a>
+    <details>
+      <summary>{{ $name }}</summary>
+      <pre class="trsm-code" tabindex="0"><code>{{ $src }}</code></pre>
+    </details>
+  </div>
+{{ end }}

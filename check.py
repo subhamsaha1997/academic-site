@@ -1,5 +1,6 @@
 """Validate local links, section IDs and asset paths in the built site."""
 from hashlib import sha256
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -58,7 +59,8 @@ notes = root / 'notes.html'
 photos = root / 'photos.html'
 pages = {path: Page(path) for path in root.rglob('*.html') if path.is_file()}
 for name in ('index.html', 'notes.html', 'photos.html',
-             'notes/reflection-point.html', 'notes/satellite-roofline.html'):
+             'notes/reflection-point.html', 'notes/satellite-roofline.html',
+             'notes/triangular-solve.html'):
     if root / name not in pages:
         outputs = ', '.join(str(p.relative_to(root)) for p in pages)
         raise ValueError(f'Missing public URL {name}. Generated {outputs}')
@@ -72,6 +74,20 @@ if not {'meo-rate', 'roof-line', 'roof-gain'} <= roof.ids:
     raise ValueError('Missing interactive roofline')
 if 'math' not in roof.tags:
     raise ValueError('Roofline equations were not rendered')
+
+trsm = pages[root / 'notes/triangular-solve.html']
+figures = {'trsm-solve', 'trsm-threads', 'trsm-banks', 'trsm-race'}
+if not figures <= trsm.ids or 'math' not in trsm.tags:
+    raise ValueError('Missing CUDA figures or equations')
+trsm_assets = {versioned_asset('files/trsm.css'), versioned_asset('files/trsm.js')}
+
+sources = {root / 'files/trsm' / name for name in
+           ('gtrsm.cu', 'gtrsm-warp.cu', 'graph.cuh', 'benchmark.cuh', 'Makefile')}
+listings = {unescape(code) for code in re.findall(
+    r'<pre[^>]*><code>(.*?)</code></pre>', trsm.path.read_text(encoding='utf-8'), re.S)}
+for source in sources:
+    if source.read_text(encoding='utf-8') not in listings:
+        raise ValueError(f'Missing or stale source listing for {source.name}')
 
 for path, page in pages.items():
     is_page = path in (home, notes, photos) or path.parent == root / 'notes'
@@ -96,6 +112,10 @@ for path, page in pages.items():
         raise ValueError(f'Missing shared theme assets on {path.name}')
     if page is roof and plot not in targets:
         raise ValueError('Missing versioned roofline script')
+    if page is trsm and not trsm_assets <= targets:
+        raise ValueError('Missing versioned CUDA figure assets')
+    if page is trsm and not sources <= targets:
+        raise ValueError('Missing CUDA source download')
     current = [(path.parent / href).resolve() for href in page.current]
     expected = notes if path.parent == root / 'notes' else path
     if current != [expected]:

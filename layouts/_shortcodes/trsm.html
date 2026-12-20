@@ -1,0 +1,129 @@
+{{ if eq (.Get 0) "threads" }}
+<figure class="trsm" id="trsm-threads">
+  <div class="thread-pair">
+    <div>
+      <strong>One column per block</strong>
+      <svg viewBox="0 0 320 320" role="img" aria-label="One block. At pivot zero only 31 threads in the first warp subtract.">
+        <defs>
+          <pattern id="trsm-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--quiet)"/>
+          </pattern>
+          <pattern id="trsm-lit" width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--link)"/>
+          </pattern>
+        </defs>
+        <rect width="320" height="320" fill="url(#trsm-dots)"/>
+        <rect id="trsm-one" width="310" height="10" fill="url(#trsm-lit)"/>
+      </svg>
+      <b>31 threads</b>
+    </div>
+    <div>
+      <strong>One column per warp</strong>
+      <svg viewBox="0 0 320 320" role="img" aria-label="One block. At pivot zero, lanes 1 to 31 in each of the 32 warps subtract.">
+        <rect width="320" height="320" fill="url(#trsm-dots)"/>
+        <rect id="trsm-many" x="10" width="310" height="320" fill="url(#trsm-lit)"/>
+      </svg>
+      <b>992 threads</b>
+    </div>
+  </div>
+  <div class="pivot-control" hidden>
+    <label for="trsm-pivot">Pivot <output for="trsm-pivot">0</output> / 31</label>
+    <input type="range" min="0" max="31" value="0" id="trsm-pivot">
+  </div>
+  <figcaption>Each square is one thread. Each row is a warp. Blue marks the threads doing a subtraction in one block, excluding loads, divisions and shuffles.</figcaption>
+</figure>
+{{ else if eq (.Get 0) "solve" }}
+<figure id="trsm-solve" class="trsm">
+  <div class="trsm-math" role="img" aria-label="Rows of A are 2 0 0, 1 2 0 and 2 1 2. The right-hand side is 4, 8, 15.">
+    <div class="trsm-mat">
+      <span class="pivot">2</span><i>0</i><i>0</i>
+      <span>1</span><span>2</span><i>0</i>
+      <span>2</span><span>1</span><span>2</span>
+    </div>
+    <div class="trsm-vec"><span class="pivot">2</span><span>x₁</span><span>x₂</span></div>
+    <div>=</div>
+    <div class="trsm-vec"><span>4</span><span>8</span><span>15</span></div>
+  </div>
+  <div class="trsm-actions" hidden>
+    <button type="button" disabled>← Back</button>
+    <span>1 / 5</span>
+    <button type="button">Next →</button>
+  </div>
+  <div class="trsm-result" aria-live="polite">Solve row 0. Divide 4 by 2 to get x₀ = 2.</div>
+  <figcaption>Blue marks the pivot and its solution. Gold marks entries changed by subtraction. Each step leaves an equivalent system of equations.</figcaption>
+</figure>
+{{ else if eq (.Get 0) "banks" }}
+<figure class="trsm" id="trsm-banks">
+  <div class="trsm-choice" role="group" aria-label="Shared row stride in floats" hidden>
+    <button type="button" aria-pressed="true">32 floats</button>
+    <button type="button" aria-pressed="false">33 floats</button>
+  </div>
+  <svg viewBox="0 0 410 380" role="img" aria-label="At column 3, all 32 lanes read different words from bank 3.">
+    <defs>
+      <pattern id="bank-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="5" cy="5" r="1.6" fill="var(--quiet)"/>
+      </pattern>
+    </defs>
+    <g font-size="15" text-anchor="middle" fill="currentColor">
+      <text x="220" y="16">Shared memory bank</text>
+      <text x="65" y="40">0</text><text x="145" y="40">8</text>
+      <text x="225" y="40">16</text><text x="305" y="40">24</text><text x="375" y="40">31</text>
+      <text transform="translate(13 210) rotate(-90)">Warp lane</text>
+      <g dominant-baseline="middle" text-anchor="end">
+        <text x="49" y="55">0</text><text x="49" y="135">8</text>
+        <text x="49" y="215">16</text><text x="49" y="295">24</text><text x="49" y="365">31</text>
+      </g>
+    </g>
+    <g transform="translate(60 50)">
+      <rect width="320" height="320" fill="url(#bank-grid)"/>
+      <path id="bank-reads" stroke="var(--link)" stroke-width="7" stroke-linecap="round" d="M35 5h0.1 M35 15h0.1 M35 25h0.1 M35 35h0.1 M35 45h0.1 M35 55h0.1 M35 65h0.1 M35 75h0.1 M35 85h0.1 M35 95h0.1 M35 105h0.1 M35 115h0.1 M35 125h0.1 M35 135h0.1 M35 145h0.1 M35 155h0.1 M35 165h0.1 M35 175h0.1 M35 185h0.1 M35 195h0.1 M35 205h0.1 M35 215h0.1 M35 225h0.1 M35 235h0.1 M35 245h0.1 M35 255h0.1 M35 265h0.1 M35 275h0.1 M35 285h0.1 M35 295h0.1 M35 305h0.1 M35 315h0.1"/>
+    </g>
+  </svg>
+  <div class="pivot-control" hidden>
+    <label for="bank-col">Column <output for="bank-col">3</output> / 31</label>
+    <input type="range" min="0" max="31" value="3" id="bank-col">
+  </div>
+  <div class="trsm-result" aria-live="polite">32 different words in bank 3. The other 31 banks have no requests.</div>
+  <figcaption>One blue dot per lane, placed at the bank serving its load. Switch the row stride from 32 to 33 floats, then move the column.</figcaption>
+</figure>
+{{ else if eq (.Get 0) "race" }}
+<figure id="trsm-race" class="trsm">
+  <div class="trsm-choice" role="group" aria-label="Graph dependencies" hidden>
+    <button type="button" aria-pressed="true">First graph</button>
+    <button type="button" aria-pressed="false">Add the edge</button>
+  </div>
+  <svg viewBox="0 0 460 166" role="img" aria-label="Solve zero feeds both updates. The two updates to row two are unordered.">
+    <defs>
+      <marker id="trsm-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+      </marker>
+    </defs>
+    <g stroke="var(--muted)" fill="none" stroke-width="1.8" marker-end="url(#trsm-tip)">
+      <path d="M58 67L102 40"/><path d="M158 34H200"/>
+      <path d="M254 34L303 65"/><path d="M356 78H400"/>
+      <path d="M58 89L102 121"/><path d="M158 132H350Q380 132 409 98"/>
+      <path id="trsm-edge" d="M157 123L303 91" stroke="var(--gold)" stroke-width="2.8" visibility="hidden"/>
+    </g>
+    <g text-anchor="middle" font-size="20" dominant-baseline="central">
+      <g class="trsm-diag"><circle cx="32" cy="78" r="27"/><text x="32" y="78">S₀</text></g>
+      <g class="trsm-off"><rect x="104" y="13" width="54" height="42" rx="5"/><text x="131" y="34">U₁₀</text></g>
+      <g class="trsm-diag"><circle cx="228" cy="34" r="26"/><text x="228" y="34">S₁</text></g>
+      <g class="trsm-off"><rect x="104" y="111" width="54" height="42" rx="5"/><text x="131" y="132">U₂₀</text></g>
+      <g class="trsm-off"><rect x="304" y="57" width="52" height="42" rx="5"/><text x="330" y="78">U₂₁</text></g>
+      <g class="trsm-diag"><circle cx="428" cy="78" r="26"/><text x="428" y="78">S₂</text></g>
+    </g>
+  </svg>
+  <table>
+    <caption>One possible sequence of reads and writes</caption>
+    <thead><tr><th>Step</th><th>U₂₀</th><th>U₂₁</th><th>b₂</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Read 15</td><td>—</td><td>15</td></tr>
+      <tr><td>2</td><td>—</td><td>Read 15</td><td>15</td></tr>
+      <tr><td>3</td><td>Write 11</td><td>—</td><td>11</td></tr>
+      <tr><td>4</td><td>—</td><td>Write 12</td><td>12</td></tr>
+    </tbody>
+  </table>
+  <div class="trsm-result" aria-live="polite">x₂ = 12 / 2 = 6. The subtraction of 4 is lost.</div>
+  <figcaption>Circles solve rows. Rectangles update them. An arrow makes the operation at its head wait. The table shows one possible ordering of the memory accesses.</figcaption>
+</figure>
+{{ end }}

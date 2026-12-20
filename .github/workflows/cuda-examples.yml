@@ -1,0 +1,21 @@
+name: Compile CUDA examples
+on:
+  pull_request:
+    paths:
+      - 'static/files/trsm/**'
+      - '.github/workflows/cuda-examples.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: nvidia/cuda:12.6.3-devel-ubuntu22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and link both examples without a GPU
+        run: make -C static/files/trsm
